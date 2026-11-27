@@ -279,6 +279,36 @@ footer{
 @media (prefers-reduced-motion:no-preference){
   .cartao{transition:border-color .15s}
 }
+
+/* ---------- conferencia: mapa ---------- */
+.tela.mapa{padding:0;gap:0;position:relative;overflow:hidden;flex:1 1 auto}
+#mapaVp{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#2b2e25}
+#mapaIn{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#mapaIn img{display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.mk{position:absolute;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center}
+.mk-p{min-width:34px;height:34px;padding:0 4px;border-radius:50%;background:#D62828;color:#fff;font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.mk-p.pr1,.mk-p.pr3{background:#1E3A8A}
+.mk-p.pr2{background:#B45309}
+.mk-p.feito{background:#2E7D32}
+.mk-p.pulou{background:#8a8f85}
+.mk-p.sel{outline:4px solid #FFD23F}
+.mk-r{background:#fff;color:#111;font-size:12px;font-weight:700;padding:1px 4px;border:1px solid #111;border-radius:3px;white-space:nowrap;pointer-events:none}
+.mk-gps{width:20px;height:20px;border-radius:50%;background:#1E88E5;border:3px solid #fff;box-shadow:0 0 0 2px rgba(30,136,229,.35);pointer-events:none}
+.mk-acc{border-radius:50%;background:rgba(30,136,229,.15);border:1px solid rgba(30,136,229,.5);pointer-events:none;transform:translate(-50%,-50%)}
+.mapa-topo{position:absolute;left:0;right:0;top:0;display:flex;gap:.5rem;align-items:center;justify-content:space-between;
+  padding:.5rem max(12px,env(safe-area-inset-left,0px));background:rgba(22,24,15,.78);color:#fff;font-size:.95rem}
+.mapa-topo b{font-size:1.05rem}
+.mapa-btns{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:.5rem}
+.mapa-btns button{width:52px;height:52px;border-radius:50%;background:#fff;color:#222;font-size:1.4rem;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.folha{position:absolute;left:0;right:0;bottom:0;background:var(--carta);border-top:4px solid var(--verde);
+  padding:.8rem max(16px,env(safe-area-inset-left,0px)) calc(.8rem + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:.5rem;box-shadow:0 -2px 10px rgba(0,0,0,.3)}
+.folha h2{margin:0;font-size:1.3rem}
+.tempo{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.tempo.acabando{color:#B3261E}
+.folha .tarefa{font-size:1.15rem;font-weight:700}
+.folha .etq{display:inline-block;background:#FFD23F;color:#111;padding:0 .4rem;border-radius:4px;font-size:1.3rem}
+.folha .onde{font-size:1rem;color:var(--fraco)}
 </style>
 </head>
 <body>
@@ -320,11 +350,37 @@ footer{
   </div>
 
   <button class="btn btn-p" id="bComecar">Abrir a câmera</button>
+  <button class="btn btn-s" id="bConf" style="border:2px solid var(--verde);font-weight:700">Conferência de plaquetas (mapa)</button>
   <button class="btn btn-s" id="bTestarSom">Testar apito e vibração</button>
   <p class="nota" id="nSom">Toque para conferir antes de ir para o campo.</p>
   <p class="nota">Funciona sem sinal. Tudo é salvo no aparelho a cada leitura e uma cópia vai para Downloads a cada 25 mudas.</p>
 </main>
 
+
+<!-- ============ CONFERENCIA (MAPA) ============ -->
+<main class="tela mapa" id="tMapa" hidden>
+  <div id="mapaVp"><div id="mapaIn"><img id="mapaImg" src="conf_orto.jpg" alt="Foto de drone da área de plantio"></div></div>
+  <div class="mapa-topo"><div><b>Conferência de plaquetas</b><div id="mResumo" class="num">—</div></div>
+    <div style="display:flex;flex-direction:column;gap:.35rem;flex:0 0 auto">
+      <button class="btn btn-mini" id="mMorta" style="background:#B3261E;color:#fff;font-weight:700">Morta</button>
+      <button class="btn btn-mini" id="mBaixa" style="background:#E0A33E;color:#111;font-weight:700">Baixa &lt;1,40</button></div>
+    <button class="btn btn-s btn-mini" id="mSair" style="flex:0 0 auto;background:#fff;color:#222">Sair</button></div>
+  <div class="mapa-btns"><button id="mMais" aria-label="Aproximar">+</button><button id="mMenos" aria-label="Afastar">−</button>
+    <button id="mEu" aria-label="Onde estou" style="font-size:.8rem">EU</button></div>
+  <div class="folha" id="mFolha">
+    <h2 id="fTitulo">Carregando…</h2>
+    <div class="tarefa" id="fTarefa"></div>
+    <div class="onde" id="fOnde"></div>
+    <div id="fGpsTxt" class="nota"></div>
+    <div id="fTempo" class="tempo"></div>
+    <button class="btn btn-p" id="fFazer">Cheguei na muda: abrir a câmera</button>
+    <div class="dupla">
+      <button class="btn btn-s" id="fPular">Não achei / pular</button>
+      <button class="btn btn-s" id="fProx">Próxima parada</button>
+    </div>
+    <button class="btn btn-s btn-mini" id="fCsv">Salvar cópia dos dados (CSV)</button>
+  </div>
+</main>
 <!-- ============ SCANNER ============ -->
 <main class="tela sem-gutter" id="tScan" hidden>
   <div class="visor">
@@ -416,6 +472,7 @@ footer{
   <button class="btn btn-s btn-mini" id="bVerPainel" style="flex:0 0 auto">Painel</button>
   <button class="btn btn-s btn-mini" id="bVerLista" style="flex:0 0 auto">Lista</button>
   <button class="btn btn-s btn-mini" id="bVoltarScan" style="flex:0 0 auto" hidden>Câmera</button>
+  <button class="btn btn-p btn-mini" id="bVerMapa" style="flex:0 0 auto" hidden>Mapa</button>
 </footer>
 
 <!-- ============ MODAL CORREÇÃO ============ -->
@@ -449,6 +506,7 @@ footer{
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="conf_dados.js"></script>
 <script>
 /* ===== Cadastro de Campo BGF-005 — Jaguar Soluções Ambientais =====
    Persistência em camadas, pensada para campo sem sinal:
@@ -662,8 +720,9 @@ footer{
   } catch (e) {}
 
   /* ================= CONSULTAS ================= */
-  function mudas() { return S.reg.filter(function (r) { return r.t === "muda"; }); }
-  function falhas() { return S.reg.filter(function (r) { return r.t === "falha"; }); }
+  var CONF = null; /* parada em andamento na conferencia */
+  function mudas() { return S.reg.filter(function (r) { return r.t === "muda" && r.tal !== "99"; }); }
+  function falhas() { return S.reg.filter(function (r) { return r.t === "falha" && r.tal !== "99"; }); }
   function naLinha() {
     return S.reg.filter(function (r) {
       return r.t === "muda" && r.tal === S.tal && r.lin === S.lin;
@@ -678,7 +737,7 @@ footer{
   }
   function jaLido(cod) {
     for (var i = 0; i < S.reg.length; i++)
-      if (S.reg[i].t === "muda" && S.reg[i].cod === cod) return S.reg[i];
+      if (S.reg[i].t === "muda" && S.reg[i].cod === cod && ((S.reg[i].tal === "99") === !!CONF)) return S.reg[i];
     return null;
   }
   function pendentes() { return S.reg.length - (S.nexp || 0); }
@@ -785,11 +844,13 @@ footer{
     $("tScan").hidden = qual !== "scan";
     $("tLista").hidden = qual !== "lista";
     $("tPainel").hidden = qual !== "painel";
-    $("hdr").hidden = qual === "abertura";
-    $("rodape").hidden = qual === "abertura";
+    $("tMapa").hidden = qual !== "mapa";
+    $("bVerMapa").hidden = !CONF || qual === "mapa";
+    $("hdr").hidden = qual === "abertura" || qual === "mapa";
+    $("rodape").hidden = qual === "abertura" || qual === "mapa";
     $("bVerLista").hidden = qual === "lista";
     $("bVerPainel").hidden = qual === "painel";
-    $("bVoltarScan").hidden = qual === "scan" || qual === "abertura";
+    $("bVoltarScan").hidden = qual === "scan" || qual === "abertura" || qual === "mapa";
     if (qual === "lista") desenharLista();
     if (qual === "painel") desenharPainel();
     if (qual !== "scan") pararCamera(); else pintar();
@@ -1081,6 +1142,7 @@ footer{
   /* O app guarda a coleta no lugar de onde foi aberto. Icone da tela inicial e
      navegador sao lugares diferentes; por isso a abertura avisa onde esta. */
   function noIcone() {
+    if (location.protocol === "file:") return true; /* arquivo salvo no celular: a memoria e a do proprio arquivo */
     try {
       return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
         || window.navigator.standalone === true;
@@ -1140,6 +1202,7 @@ footer{
       ord: posicoes().length + 1, esp: e ? e[0] : "", ts: new Date().toISOString(),
       org: origem || "qr"
     };
+    if (CONF) r.par = CONF.n;
     carimbarPos(r);
     S.reg.push(r); salvar();
     /* GPS ainda sem fixo (primeiras leituras do dia): pede uma posicao
@@ -1150,6 +1213,7 @@ footer{
     cartaoOk(r, e);
     pintar();
     talvezBackup();
+    if (CONF) confFeito(r, "ok");
   }
 
   /* ---- lugar sem leitura: guarda a posição na fila, sem código ---- */
@@ -1159,6 +1223,7 @@ footer{
       ord: posicoes().length + 1, esp: "", motivo: "sem_leitura",
       ts: new Date().toISOString(), org: "falha"
     };
+    if (CONF) r.par = CONF.n;
     carimbarPos(r);
     S.reg.push(r); salvar();
     bip(520, 150); vibra([80, 50, 80]);
@@ -1167,6 +1232,7 @@ footer{
     pintar();
     if (!posAtual) pontoRapido(r);
     talvezBackup();
+    if (CONF) { confFeito(r, "ok"); return; }
     /* pergunta a especie na hora: escondido no modal, ninguem achava */
     setTimeout(function () { abrirCorrecao(r.id); }, 420);
   }
@@ -1601,7 +1667,7 @@ footer{
   /* ================= CAMADA 3: EXPORTAÇÃO ================= */
   function csv() {
     var cab = ["tipo", "tecnico", "talhao", "linha", "ordem", "codigo", "especie",
-      "data_hora", "latitude", "longitude", "precisao_m", "motivo", "origem", "id"];
+      "data_hora", "latitude", "longitude", "precisao_m", "motivo", "origem", "id", "parada", "situacao"];
     var TIPO = { muda: "muda", falha: "sem_leitura", ini: "ancora_inicio", fim: "ancora_fim" };
     var num = function (v, d) { return v == null ? "" : String(v.toFixed(d)).replace(".", ","); };
     var esc = function (v) {
@@ -1613,7 +1679,7 @@ footer{
       ls.push([
         TIPO[r.t] || r.t,
         r.tec, r.tal, r.lin, r.ord || "", r.cod || "", r.esp || "", r.ts,
-        num(r.la, 7), num(r.lo, 7), num(r.ac, 1), r.motivo || "", r.org || "", r.id || ""
+        num(r.la, 7), num(r.lo, 7), num(r.ac, 1), r.motivo || "", r.org || "", r.id || "", r.par || "", r.sit || ""
       ].map(esc).join(";"));
     });
     return "\ufeff" + ls.join("\r\n");
@@ -2026,6 +2092,280 @@ footer{
     if ($("tAbertura").hidden) iniciarTrilha();
     manterAcesa();
   });
+
+  /* ================= CONFERENCIA DE PLAQUETAS (MAPA) =================
+     Roteiro de 127 paradas sobre a foto de drone, com o ponto azul do GPS.
+     As leituras entram no talhao 99 (linha = trecho) com o numero da parada,
+     e ficam fora das contas do cadastro. */
+  var CD = window.CONF_DADOS || null;
+  var CHAVE_CF = "bgf005.conf.feitas";
+  var FEITAS = {};
+  try { FEITAS = JSON.parse(localStorage.getItem(CHAVE_CF) || "{}") || {}; } catch (e) { FEITAS = {}; }
+  function cfGravar() { try { localStorage.setItem(CHAVE_CF, JSON.stringify(FEITAS)); } catch (e) {} }
+  var ANTES = null, SEL = null, MK = {}, vigiaMapa = null, gpsXY = null, gpsAcc = null;
+  var V = { k: 1, x: 0, y: 0 };
+
+  var TAREFA = {
+    colar: function (p) { return 'Colar a etiqueta <span class="etq num">' + p.e + '</span> e ler o QR dela'; },
+    ler: function () { return "Não colar. Digitar o número que está na plaqueta da muda"; },
+    qr: function () { return "Não colar. Ler o QR da plaqueta que já está na muda"; },
+    sem: function () { return "Não colar. Marcar “Sem leitura” e tirar uma foto da muda"; },
+    procurar: function (p) { return 'Procurar a muda <span class="etq num">' + p.txt + '</span> (' + p.esp + '). Achou: ler o QR. Não achou: “Não achei”.'; }
+  };
+  function ordinal(n) { return n + "ª muda"; }
+  function textoOnde(p) {
+    if (p.t === "procurar") return p.onde + (p.obs ? " " + p.obs : "");
+    var a = [];
+    if (p.a) a.push("a " + ordinal(p.na) + " depois da " + p.a);
+    if (p.b) a.push("a " + ordinal(p.nb) + " antes da " + p.b);
+    return "Talhão " + p.T + ", linha " + p.L + ". É " + (a.join(" e ") || "a ponta da linha") + ".";
+  }
+
+  /* graus -> UTM 23 Sul (WGS84), o mesmo referencial do mapa */
+  function utm(lat, lon) {
+    var a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+    var la = lat * Math.PI / 180, lo = lon * Math.PI / 180, lo0 = -45 * Math.PI / 180;
+    var N = a / Math.sqrt(1 - e2 * Math.sin(la) * Math.sin(la)), T = Math.tan(la) * Math.tan(la);
+    var C = ep2 * Math.cos(la) * Math.cos(la), A = Math.cos(la) * (lo - lo0);
+    var M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256) * la
+      - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 * e2 * e2 / 1024) * Math.sin(2 * la)
+      + (15 * e2 * e2 / 256 + 45 * e2 * e2 * e2 / 1024) * Math.sin(4 * la)
+      - (35 * e2 * e2 * e2 / 3072) * Math.sin(6 * la));
+    var E = k0 * N * (A + (1 - T + C) * A * A * A / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5) / 120) + 500000;
+    var Nn = k0 * (M + N * Math.tan(la) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24
+      + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6) / 720)) + 10000000;
+    return [E, Nn];
+  }
+  function paraPx(lat, lon) {
+    var u = utm(lat, lon), g = CD.g;
+    return [(u[0] - g.e0) / g.dx, (g.n0 - u[1]) / g.dy];
+  }
+
+  function aplicar() {
+    $("mapaIn").style.transform = "translate(" + V.x + "px," + V.y + "px) scale(" + V.k + ")";
+    $("mapaIn").style.setProperty("--k", (1 / V.k).toFixed(4));
+  }
+  function limitar() {
+    var vp = $("mapaVp"), w = vp.clientWidth, h = vp.clientHeight;
+    var kmin = Math.min(w / CD.g.w, h / CD.g.h);
+    V.k = Math.max(kmin, Math.min(V.k, 6));
+    var iw = CD.g.w * V.k, ih = CD.g.h * V.k;
+    V.x = iw <= w ? (w - iw) / 2 : Math.min(0, Math.max(w - iw, V.x));
+    V.y = ih <= h ? (h - ih) / 2 : Math.min(0, Math.max(h - ih, V.y));
+  }
+  function centrar(px, py, k) {
+    var vp = $("mapaVp"), w = vp.clientWidth, h = vp.clientHeight - $("mFolha").offsetHeight;
+    if (k) V.k = k;
+    V.x = w / 2 - px * V.k; V.y = Math.max(60, h / 2) - py * V.k;
+    limitar(); aplicar();
+  }
+  function zoomEm(f, cx, cy) {
+    var k0 = V.k; V.k = Math.max(0.05, Math.min(6, V.k * f));
+    V.x = cx - (cx - V.x) * V.k / k0; V.y = cy - (cy - V.y) * V.k / k0;
+    limitar(); aplicar();
+  }
+
+  function estado(p) { return FEITAS[p.n] || ""; }
+  function pintarMarcas() {
+    CD.p.forEach(function (p) {
+      var el = MK[p.n]; el.hidden = p.pr === 5; el.className = "mk mk-p num pr" + p.pr + (estado(p) === "ok" ? " feito" : estado(p) === "pulou" ? " pulou" : "") + (SEL && SEL.n === p.n ? " sel" : "");
+    });
+    var ok = 0, pl = 0, tot = 0;
+    CD.p.forEach(function (p) { if (p.pr === 5) return; tot++; if (estado(p) === "ok") ok++; else if (estado(p) === "pulou") pl++; });
+    var mo = 0, bx = 0;
+    S.reg.forEach(function (r) { if (r.sit === "morta") mo++; else if (r.sit === "baixa_menor_1_40") bx++; });
+    $("mResumo").textContent = ok + " feitas · " + (tot - ok - pl) + " faltam · mortas " + mo + " · baixas " + bx;
+  }
+  function proxPendente(apos) {
+    var L = CD.p.filter(function (p) { return p.pr !== 5; }).map(function (p, i) { return [p, i]; })
+      .sort(function (a, b) { return (a[0].pr - b[0].pr) || (a[1] - b[1]); }).map(function (x) { return x[0]; }), i0 = 0;
+    if (apos) for (var i = 0; i < L.length; i++) if (L[i].n === apos.n) { i0 = i + 1; break; }
+    for (var j = 0; j < L.length; j++) { var p = L[(i0 + j) % L.length]; if (!estado(p)) return p; }
+    return null;
+  }
+  /* ---- limite de tempo: 5 min por parada, contados a partir de quando a pessoa chega
+     perto (15 m pelo GPS) ou toca em "Cheguei". Aos 4 min avisa; aos 5 pula sozinho. */
+  var LIMITE = 5 * 60, tIni = null, avisou = false;
+  function pularParada(p, motivo) {
+    S.reg.push({ id: uid(), t: "falha", cod: "", tec: S.tec, tal: "99", lin: p.t === "procurar" ? "90" : String(p.s).padStart(2, "0"), ord: "", esp: "",
+      motivo: motivo, ts: new Date().toISOString(), org: "conferencia", par: p.n });
+    salvar(); FEITAS[p.n] = "pulou"; cfGravar(); selecionar(proxPendente(p), true);
+  }
+  function iniciarTempo() { if (SEL && !tIni && !estado(SEL)) { tIni = Date.now(); avisou = false; } }
+  setInterval(function () {
+    var el = $("fTempo"); if (!el) return;
+    if (!SEL || !tIni || estado(SEL)) { el.textContent = SEL && !estado(SEL) ? "Tempo de 5 min começa quando você chegar perto." : ""; el.className = "tempo"; return; }
+    var seg = Math.floor((Date.now() - tIni) / 1000), resta = LIMITE - seg;
+    var mm = Math.floor(Math.max(resta, 0) / 60), ss = Math.max(resta, 0) % 60;
+    el.textContent = "Tempo nesta parada: " + mm + ":" + String(ss).padStart(2, "0");
+    el.className = "tempo" + (resta <= 60 ? " acabando" : "");
+    if (resta <= 60 && !avisou) { avisou = true; bip(500, 300); vibra([200, 100, 200]); }
+    if (resta <= 0) {
+      bip(300, 600); vibra([400, 150, 400]);
+      if (!$("tMapa").hidden) pularParada(SEL, "tempo_esgotado");
+      else { cartaoAviso("TEMPO ESGOTADO", "Leia agora ou toque em Mapa: a parada será pulada."); tIni = Date.now() - (LIMITE - 20) * 1000; avisou = true; }
+    }
+  }, 1000);
+  function selecionar(p, mover) {
+    if (!SEL || !p || SEL.n !== p.n) { tIni = null; avisou = false; }
+    SEL = p; pintarMarcas();
+    if (!p) {
+      $("fTitulo").textContent = "Todas as paradas foram feitas";
+      $("fTarefa").textContent = "Mande o arquivo do aplicativo para o escritório (Lista → Baixar CSV).";
+      $("fOnde").textContent = ""; $("fFazer").hidden = true; $("fPular").hidden = true; return;
+    }
+    $("fFazer").hidden = false; $("fPular").hidden = false;
+    $("fTitulo").textContent = (p.t === "procurar" ? "Procurar " : "Parada ") + p.n + "  · prioridade " + (p.pr === 3 ? 1 : p.pr === 1 ? 1 : p.pr === 2 ? 2 : 3) + (estado(p) === "ok" ? "  ✓ feita" : estado(p) === "pulou" ? "  (pulada)" : "");
+    $("fTarefa").innerHTML = TAREFA[p.t](p);
+    $("fOnde").textContent = textoOnde(p);
+    distTxt();
+    var bt = document.querySelector(".mapa-btns"); if (bt) bt.style.bottom = ($("mFolha").offsetHeight + 12) + "px";
+    if (mover) centrar(p.xy[0], p.xy[1], Math.max(V.k, 1.2));
+  }
+  function distTxt() {
+    var t = $("fGpsTxt");
+    if (!SEL) { t.textContent = ""; return; }
+    if (!gpsXY) { t.textContent = "Procurando o GPS… (ponto azul aparece quando achar)"; return; }
+    var d = Math.hypot(gpsXY[0] - SEL.xy[0], gpsXY[1] - SEL.xy[1]) * CD.g.dx;
+    if (d < 15) iniciarTempo();
+    t.textContent = d < 6 ? "Você está perto (" + Math.round(d) + " m). Agora confira pelas plaquetas vizinhas."
+      : "Você está a " + Math.round(d) + " m da parada.";
+  }
+  function montarMapa() {
+    if ($("mapaIn").dataset.ok) return;
+    $("mapaIn").dataset.ok = "1";
+    var inn = $("mapaIn"), img = $("mapaImg");
+    img.width = CD.g.w; img.height = CD.g.h;
+    CD.f.forEach(function (r) {
+      var d = document.createElement("div"); d.className = "mk mk-r num"; d.textContent = r.c;
+      d.style.left = r.xy[0] + "px"; d.style.top = r.xy[1] + "px"; inn.appendChild(d);
+    });
+    CD.p.forEach(function (p) {
+      var d = document.createElement("button"); d.type = "button"; d.className = "mk mk-p num"; d.textContent = p.n;
+      d.style.left = p.xy[0] + "px"; d.style.top = p.xy[1] + "px";
+      d.addEventListener("click", function (ev) { ev.stopPropagation(); selecionar(p, false); });
+      inn.appendChild(d); MK[p.n] = d;
+    });
+    var ac = document.createElement("div"); ac.className = "mk-acc"; ac.id = "mAcc"; ac.style.position = "absolute"; ac.hidden = true; inn.appendChild(ac);
+    var g = document.createElement("div"); g.className = "mk mk-gps"; g.id = "mGps"; g.hidden = true; inn.appendChild(g);
+    /* arrastar e pinçar */
+    var vp = $("mapaVp"), pts = {}, ult = null, moveu = 0;
+    vp.addEventListener("pointerdown", function (e) { vp.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; moveu = 0; ult = null; });
+    vp.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return;
+      var ids = Object.keys(pts), velho = pts[e.pointerId]; pts[e.pointerId] = [e.clientX, e.clientY];
+      if (ids.length === 1) { V.x += e.clientX - velho[0]; V.y += e.clientY - velho[1]; moveu += Math.abs(e.clientX - velho[0]) + Math.abs(e.clientY - velho[1]); limitar(); aplicar(); }
+      else if (ids.length >= 2) {
+        var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        var r = vp.getBoundingClientRect(), cx = (a[0] + b[0]) / 2 - r.left, cy = (a[1] + b[1]) / 2 - r.top;
+        if (ult) zoomEm(d / ult, cx, cy); ult = d; moveu = 99;
+      }
+    });
+    function solta(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) ult = null; }
+    vp.addEventListener("pointerup", solta); vp.addEventListener("pointercancel", solta);
+    vp.addEventListener("wheel", function (e) { e.preventDefault(); var r = vp.getBoundingClientRect(); zoomEm(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    $("mMais").addEventListener("click", function () { var vp2 = $("mapaVp"); zoomEm(1.5, vp2.clientWidth / 2, vp2.clientHeight / 2); });
+    $("mMenos").addEventListener("click", function () { var vp2 = $("mapaVp"); zoomEm(1 / 1.5, vp2.clientWidth / 2, vp2.clientHeight / 2); });
+    $("mEu").addEventListener("click", function () {
+      if (gpsXY) centrar(gpsXY[0], gpsXY[1], Math.max(V.k, 1.2));
+      else $("fGpsTxt").textContent = "O GPS ainda não achou sua posição. Fique em lugar aberto um minuto.";
+    });
+  }
+  function gpsMapa() {
+    if (vigiaMapa != null || !navigator.geolocation) return;
+    try {
+      vigiaMapa = navigator.geolocation.watchPosition(function (pos) {
+        gpsXY = paraPx(pos.coords.latitude, pos.coords.longitude);
+        gpsAcc = pos.coords.accuracy;
+        var g = $("mGps"), a = $("mAcc");
+        var dentro = gpsXY[0] > -200 && gpsXY[0] < CD.g.w + 200 && gpsXY[1] > -200 && gpsXY[1] < CD.g.h + 200;
+        g.hidden = !dentro; a.hidden = !dentro;
+        g.style.left = gpsXY[0] + "px"; g.style.top = gpsXY[1] + "px";
+        var rp = Math.min(gpsAcc, 40) / CD.g.dx;
+        a.style.left = gpsXY[0] + "px"; a.style.top = gpsXY[1] + "px"; a.style.width = a.style.height = (2 * rp) + "px";
+        if (!dentro) $("fGpsTxt").textContent = "Seu GPS está fora da área da obra.";
+        else distTxt();
+      }, function () { $("fGpsTxt").textContent = "GPS bloqueado. Libere a localização para este app nas configurações do navegador."; },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 30000 });
+    } catch (e) {}
+  }
+  function abrirMapa() {
+    if (!CD) return;
+    mostrar("mapa"); montarMapa(); gpsMapa();
+    requestAnimationFrame(function () {
+      if (!SEL) { V.k = 0.6; selecionar(proxPendente(null), true); }
+      else { pintarMarcas(); selecionar(SEL, true); }
+    });
+  }
+  function entrarConf() {
+    S.tec = $("fTec").value.trim();
+    if (!S.tec) { $("fTec").focus(); $("fTec").placeholder = "Escreva seu nome antes"; return; }
+    destravarSom();
+    if (!ANTES) ANTES = { tal: S.tal, lin: S.lin };
+    abrirMapa();
+  }
+  function fazerParada() {
+    if (!SEL) return;
+    iniciarTempo();
+    CONF = SEL;
+    S.tal = "99"; S.lin = SEL.t === "procurar" ? "90" : String(SEL.s).padStart(2, "0");
+    salvar(); bip(760, 60);
+    mostrar("scan"); abrirCamera(); iniciarTrilha();
+    var p = SEL;
+    cartaoAviso("Parada " + p.n, p.t === "colar" ? ("Cole a etiqueta " + p.e + " e leia o QR dela.")
+      : p.t === "ler" ? "Digite o número que está na plaqueta da muda."
+      : p.t === "qr" ? "Leia o QR da plaqueta que já está na muda."
+      : p.t === "procurar" ? "Achou a muda? Leia o QR dela (ou digite o número). Sem plaqueta: “Marcar muda sem leitura”."
+      : "Toque em “Marcar muda sem leitura” e tire uma foto.");
+  }
+  /* ---- excecoes: MORTA (repor sempre) e BAIXA (abaixo de 1,40 m, conta para a regra dos 90%) ---- */
+  var SIT_TXT = { morta: "MORTA", baixa_menor_1_40: "BAIXA (< 1,40 m)" };
+  function entrarExc(sit) {
+    CONF = { exc: sit, n: 0 };
+    S.tal = "99"; S.lin = sit === "morta" ? "97" : "98"; salvar(); bip(760, 60);
+    mostrar("scan"); abrirCamera(); iniciarTrilha();
+    cartaoAviso(SIT_TXT[sit], "Leia o QR da muda (ou digite o número). Sem plaqueta: “Marcar muda sem leitura”.");
+  }
+  function cruzarCadastro(r) {
+    if (!r.cod) return "Muda sem plaqueta registrada com GPS.";
+    var c = (CD.cad || {})[r.cod.slice(-4)];
+    return c ? "No cadastro: " + c + ". Conferido." : "Esta plaqueta NÃO estava no cadastro. Ficou registrada com GPS.";
+  }
+  function confFeito(r, est) {
+    var p = CONF; if (!p) return;
+    if (p.exc) {
+      r.sit = p.exc; salvar(); bip(p.exc === "morta" ? 400 : 600, 160);
+      cartaoAviso(SIT_TXT[p.exc] + "  " + (r.cod || ""), cruzarCadastro(r));
+      CONF = null;
+      setTimeout(function () { abrirMapa(); }, 2600);
+      return;
+    }
+    FEITAS[p.n] = est; cfGravar();
+    if (est === "ok" && (p.t === "colar" || p.t === "procurar") && p.e && r && r.cod && r.cod.slice(-4) !== p.e) {
+      cartaoAviso(r.cod, "Atenção: esta parada pedia a etiqueta " + p.e + ". A leitura foi guardada assim mesmo.");
+    }
+    CONF = null;
+    setTimeout(function () { var prox = proxPendente(p); abrirMapa(); selecionar(prox, true); }, 1800);
+  }
+  if (CD) {
+    $("bConf").addEventListener("click", entrarConf);
+    $("fFazer").addEventListener("click", fazerParada);
+    $("fProx").addEventListener("click", function () { selecionar(proxPendente(SEL), true); });
+    $("fPular").addEventListener("click", function () { if (SEL) pularParada(SEL, "nao_achei"); });
+    $("fCsv").addEventListener("click", function () {
+      baixar(false); var b = $("fCsv"); b.textContent = "Cópia salva em Downloads";
+      setTimeout(function () { b.textContent = "Salvar cópia dos dados (CSV)"; }, 4000);
+    });
+    $("mMorta").addEventListener("click", function () { entrarExc("morta"); });
+    $("mBaixa").addEventListener("click", function () { entrarExc("baixa_menor_1_40"); });
+    $("bVerMapa").addEventListener("click", function () { CONF = null; abrirMapa(); });
+    $("mSair").addEventListener("click", function () {
+      CONF = null;
+      if (vigiaMapa != null) { try { navigator.geolocation.clearWatch(vigiaMapa); } catch (e) {} vigiaMapa = null; }
+      if (ANTES) { S.tal = ANTES.tal; S.lin = ANTES.lin; ANTES = null; salvar(); }
+      mostrar("abertura"); pintarAbertura();
+    });
+  } else { $("bConf").hidden = true; }
 
   /* ---- service worker: deixa o app rodar offline ---- */
   if ("serviceWorker" in navigator) {

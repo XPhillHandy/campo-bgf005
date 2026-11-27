@@ -350,7 +350,8 @@ footer{
   </div>
 
   <button class="btn btn-p" id="bComecar">Abrir a câmera</button>
-  <button class="btn btn-s" id="bConf" style="border:2px solid var(--verde);font-weight:700">Conferência de plaquetas (mapa)</button>
+  <button class="btn btn-s" id="bConf" style="border:2px solid var(--verde);font-weight:700">Equipe 1 · Croqui (conferência no mapa)</button>
+  <button class="btn btn-s" id="bConf2" style="border:2px solid #B3261E;font-weight:700">Equipe 2 · Mortas e baixas</button>
   <button class="btn btn-s" id="bTestarSom">Testar apito e vibração</button>
   <p class="nota" id="nSom">Toque para conferir antes de ir para o campo.</p>
   <p class="nota">Funciona sem sinal. Tudo é salvo no aparelho a cada leitura e uma cópia vai para Downloads a cada 25 mudas.</p>
@@ -2104,6 +2105,8 @@ footer{
   function cfGravar() { try { localStorage.setItem(CHAVE_CF, JSON.stringify(FEITAS)); } catch (e) {} }
   var ANTES = null, SEL = null, MK = {}, vigiaMapa = null, gpsXY = null, gpsAcc = null;
   var V = { k: 1, x: 0, y: 0 };
+  var MODO = "croqui";
+  try { MODO = localStorage.getItem("bgf005.conf.modo") || "croqui"; } catch (e) {}
 
   var TAREFA = {
     colar: function (p) { return 'Colar a etiqueta <span class="etq num">' + p.e + '</span> e ler o QR dela'; },
@@ -2168,13 +2171,13 @@ footer{
   function estado(p) { return FEITAS[p.n] || ""; }
   function pintarMarcas() {
     CD.p.forEach(function (p) {
-      var el = MK[p.n]; el.hidden = p.pr === 5; el.className = "mk mk-p num pr" + p.pr + (estado(p) === "ok" ? " feito" : estado(p) === "pulou" ? " pulou" : "") + (SEL && SEL.n === p.n ? " sel" : "");
+      var el = MK[p.n]; el.hidden = p.pr === 5 || MODO === "mortas"; el.className = "mk mk-p num pr" + p.pr + (estado(p) === "ok" ? " feito" : estado(p) === "pulou" ? " pulou" : "") + (SEL && SEL.n === p.n ? " sel" : "");
     });
     var ok = 0, pl = 0, tot = 0;
     CD.p.forEach(function (p) { if (p.pr === 5) return; tot++; if (estado(p) === "ok") ok++; else if (estado(p) === "pulou") pl++; });
     var mo = 0, bx = 0;
     S.reg.forEach(function (r) { if (r.sit === "morta") mo++; else if (r.sit === "baixa_menor_1_40") bx++; });
-    $("mResumo").textContent = ok + " feitas · " + (tot - ok - pl) + " faltam · mortas " + mo + " · baixas " + bx;
+    $("mResumo").textContent = MODO === "mortas" ? ("Mortas " + mo + " · Baixas " + bx) : (ok + " feitas · " + (tot - ok - pl) + " faltam");
   }
   function proxPendente(apos) {
     var L = CD.p.filter(function (p) { return p.pr !== 5; }).map(function (p, i) { return [p, i]; })
@@ -2224,6 +2227,7 @@ footer{
   }
   function distTxt() {
     var t = $("fGpsTxt");
+    if (MODO === "mortas") { t.textContent = gpsXY ? "Ponto azul = você." : "Procurando o GPS…"; return; }
     if (!SEL) { t.textContent = ""; return; }
     if (!gpsXY) { t.textContent = "Procurando o GPS… (ponto azul aparece quando achar)"; return; }
     var d = Math.hypot(gpsXY[0] - SEL.xy[0], gpsXY[1] - SEL.xy[1]) * CD.g.dx;
@@ -2289,15 +2293,35 @@ footer{
       { enableHighAccuracy: true, maximumAge: 3000, timeout: 30000 });
     } catch (e) {}
   }
+  function cartaoMortas() {
+    SEL = null; pintarMarcas();
+    $("fTitulo").textContent = "Equipe 2 · Mortas e baixas";
+    $("fTarefa").innerHTML = 'Ande <b>linha por linha</b>. Em cada muda, encoste o bambu:<br>morta → botão <b>Morta</b> · não alcança 1,40 m → botão <b>Baixa &lt;1,40</b>.';
+    $("fOnde").textContent = "Muda viva que alcança a fita: não faça nada.";
+    $("fFazer").hidden = true; $("fPular").hidden = true; $("fProx").hidden = true;
+    var t = $("fGpsTxt"); t.textContent = gpsXY ? "Ponto azul = você." : "Procurando o GPS…";
+    var bt = document.querySelector(".mapa-btns"); if (bt) bt.style.bottom = ($("mFolha").offsetHeight + 12) + "px";
+  }
   function abrirMapa() {
     if (!CD) return;
     mostrar("mapa"); montarMapa(); gpsMapa();
+    if (MODO === "mortas") {
+      requestAnimationFrame(function () {
+        cartaoMortas();
+        if (gpsXY) centrar(gpsXY[0], gpsXY[1], 1.0); else { V.k = 0.3; limitar(); aplicar(); }
+      });
+      return;
+    }
+    $("fProx").hidden = false;
     requestAnimationFrame(function () {
       if (!SEL) { V.k = 0.6; selecionar(proxPendente(null), true); }
       else { pintarMarcas(); selecionar(SEL, true); }
     });
   }
-  function entrarConf() {
+  function entrarConf(modo) {
+    MODO = modo === "mortas" ? "mortas" : "croqui";
+    try { localStorage.setItem("bgf005.conf.modo", MODO); } catch (e) {}
+    SEL = null;
     S.tec = $("fTec").value.trim();
     if (!S.tec) { $("fTec").focus(); $("fTec").placeholder = "Escreva seu nome antes"; return; }
     destravarSom();
@@ -2348,7 +2372,8 @@ footer{
     setTimeout(function () { var prox = proxPendente(p); abrirMapa(); selecionar(prox, true); }, 1800);
   }
   if (CD) {
-    $("bConf").addEventListener("click", entrarConf);
+    $("bConf").addEventListener("click", function () { entrarConf("croqui"); });
+    $("bConf2").addEventListener("click", function () { entrarConf("mortas"); });
     $("fFazer").addEventListener("click", fazerParada);
     $("fProx").addEventListener("click", function () { selecionar(proxPendente(SEL), true); });
     $("fPular").addEventListener("click", function () { if (SEL) pularParada(SEL, "nao_achei"); });
@@ -2365,7 +2390,7 @@ footer{
       if (ANTES) { S.tal = ANTES.tal; S.lin = ANTES.lin; ANTES = null; salvar(); }
       mostrar("abertura"); pintarAbertura();
     });
-  } else { $("bConf").hidden = true; }
+  } else { $("bConf").hidden = true; $("bConf2").hidden = true; }
 
   /* ---- service worker: deixa o app rodar offline ---- */
   if ("serviceWorker" in navigator) {

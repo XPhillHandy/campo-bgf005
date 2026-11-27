@@ -1,0 +1,2385 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#396313">
+<meta name="mobile-web-app-capable" content="content=yes">
+<title>Cadastro de Campo BGF-005</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone.svg">
+<link rel="icon" href="icone.svg">
+<style>
+/* Layout: app de uma tela — cabecalho fixo, visor de camera, rodape de acao. */
+:root{
+  --verde:#396313;
+  --verde-claro:#5c8f2a;
+  --cinza:#3D3A3B;
+  --papel:#FBFBF9;
+  --carta:#FFFFFF;
+  --borda:#D8DBD2;
+  --fraco:#6E7268;
+  --ok:#2E7D32;
+  --alerta:#B45309;
+  --erro:#B3261E;
+  --sombra:0 1px 3px rgba(61,58,59,.12);
+  --fonte:"Segoe UI",system-ui,-apple-system,"Roboto",sans-serif;
+  color-scheme:light;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --verde:#7CB342;--verde-claro:#9CCC65;--cinza:#E8E9E4;--papel:#16180F;--carta:#21241A;
+  --borda:#3A3F31;--fraco:#9DA396;--ok:#81C784;--alerta:#E0A33E;--erro:#EF9A9A;
+  --sombra:0 1px 3px rgba(0,0,0,.4);color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --verde:#7CB342;--verde-claro:#9CCC65;--cinza:#E8E9E4;--papel:#16180F;--carta:#21241A;
+  --borda:#3A3F31;--fraco:#9DA396;--ok:#81C784;--alerta:#E0A33E;--erro:#EF9A9A;
+  --sombra:0 1px 3px rgba(0,0,0,.4);color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+img{max-width:100%}
+html,body{height:100%;margin:0}
+body{
+  background:var(--papel);color:var(--cinza);
+  font-family:var(--fonte);font-size:16px;line-height:1.4;
+  -webkit-text-size-adjust:100%;overscroll-behavior:none;
+  display:flex;flex-direction:column;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--verde-claro);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- cabecalho ---------- */
+header{
+  background:var(--verde);color:#fff;flex:0 0 auto;
+  padding-block:.55rem;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:.75rem;
+}
+.hdr-l{min-width:0;flex:1}
+.hdr-tit{font-size:.68rem;letter-spacing:.09em;text-transform:uppercase;opacity:.75;font-weight:600}
+.hdr-ctx{font-size:1.05rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hdr-r{text-align:right;flex:0 0 auto}
+.hdr-n{font-size:1.5rem;font-weight:700;line-height:1}
+.hdr-lbl{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+
+/* ---------- areas ---------- */
+.tela{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+}
+.tela.sem-gutter{padding-left:0;padding-right:0;overflow:hidden}
+#listaCorpo{display:flex;flex-direction:column;gap:.8rem}
+
+/* ---------- abertura ---------- */
+.abertura{gap:1rem;padding-block:1.25rem}
+.marca{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);font-weight:700}
+h1{font-size:1.4rem;margin:.15rem 0 0;font-weight:700;text-wrap:balance}
+.sub{color:var(--fraco);font-size:.85rem;margin:.25rem 0 0}
+.campo{display:flex;flex-direction:column;gap:.3rem}
+.campo label{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fraco);font-weight:700}
+.campo input{
+  background:var(--carta);border:1.5px solid var(--borda);border-radius:8px;
+  padding:.75rem .7rem;font-size:1.1rem;width:100%;
+}
+.campo input:focus{border-color:var(--verde)}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+
+/* ---------- botoes ---------- */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  min-height:54px;border-radius:9px;font-weight:700;font-size:1rem;
+  padding:.5rem .85rem;text-align:center;
+}
+.btn-p{background:var(--verde);color:#fff}
+.btn-s{background:var(--carta);color:var(--cinza);border:1.5px solid var(--borda)}
+.btn-g{background:var(--carta);color:var(--erro);border:1.5px solid var(--borda)}
+.btn-f{background:color-mix(in srgb,var(--alerta) 14%,var(--carta));color:var(--alerta);
+  border:1.5px solid var(--alerta);min-height:48px;font-size:.95rem}
+.dig{display:flex;align-items:center;gap:.55rem;flex:0 0 auto;background:var(--verde);
+  padding:.5rem max(14px,env(safe-area-inset-left,0px));border-bottom:1.5px solid rgba(0,0,0,.14)}
+.dig-px{color:#fff;font-weight:700;font-size:.95rem;opacity:.85;flex:0 0 auto}
+.dig input{width:5.4rem;flex:0 0 auto;font-size:1.6rem;font-weight:700;text-align:center;
+  border:0;border-radius:8px;padding:.3rem .2rem;background:#fff;color:var(--cinza);
+  font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.dig input::placeholder{color:#C3C7BC;letter-spacing:.08em}
+.dig-esp{color:#fff;font-size:.82rem;line-height:1.25;flex:1 1 auto;min-width:0}
+.dig.erro{background:var(--erro)}
+.dig.ok{background:var(--verde-claro)}
+.aviso-zero{background:var(--carta);border:1.5px solid var(--borda);border-left:5px solid var(--fraco);
+  border-radius:9px;padding:.7rem .8rem;font-size:.85rem;color:var(--cinza);line-height:1.45}
+.aviso-zero.perigo{border-left-color:var(--alerta)}
+.aviso-zero strong{display:block;margin-bottom:.25rem}
+.motivos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem}
+.motivos .btn-mini.on{background:var(--alerta);color:#fff;border-color:var(--alerta)}
+.esp-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.35rem}
+.esp-chip{border:1.5px solid var(--borda);border-radius:8px;background:var(--carta);
+  color:var(--cinza);padding:.34rem .2rem;font-size:.67rem;font-weight:600;line-height:1.15;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22rem;min-height:48px}
+.esp-chip .pq{width:11px;height:11px;border-radius:50%;border:1px solid rgba(0,0,0,.18);flex:0 0 auto}
+.esp-chip.on{border-width:2.5px;background:color-mix(in srgb,var(--cinza) 8%,var(--carta))}
+.esp-chip.nenhuma{grid-column:1 / -1;flex-direction:row;min-height:38px;color:var(--fraco)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn-mini{min-height:42px;font-size:.85rem;border-radius:8px;padding:.4rem .6rem}
+
+/* ---------- camera ---------- */
+.visor{position:relative;background:#0b0d08;max-width:100%;overflow:hidden;flex:1 1 auto;min-height:200px}
+.visor video{width:100%;height:100%;object-fit:cover;display:block}
+.mira{position:absolute;inset:16% 14%;border:3px solid rgba(255,255,255,.85);border-radius:14px;
+  box-shadow:0 0 0 2000px rgba(0,0,0,.35);pointer-events:none}
+.mira::after{content:"";position:absolute;inset:26%;border:2px dashed rgba(255,255,255,.6);
+  border-radius:8px}
+.mira.hit{border-color:#8BC34A}
+.cam-btns{position:absolute;top:.5rem;right:.5rem;display:flex;flex-direction:column;gap:.4rem;z-index:3}
+.cam-btn{background:rgba(0,0,0,.55);color:#fff;border:1.5px solid rgba(255,255,255,.55);
+  border-radius:9px;padding:.4rem .55rem;font-size:.8rem;font-weight:700;min-width:58px;
+  text-align:center;line-height:1.1}
+.cam-btn.on{background:rgba(92,143,42,.9);border-color:#fff}
+.cam-btn.gps-ok{background:rgba(57,99,19,.85);border-color:rgba(255,255,255,.7)}
+.cam-btn.gps-fraco{background:rgba(180,83,9,.85);border-color:rgba(255,255,255,.7)}
+.cam-btn.gps-sem{background:rgba(179,38,30,.8);border-color:rgba(255,255,255,.7)}
+.flash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:.2rem;text-align:center;padding:1rem;pointer-events:none;
+  opacity:0;transition:opacity .12s;z-index:4;color:#fff}
+.flash.on{opacity:1}
+.flash.ok{background:rgba(57,99,19,.92)}
+.flash.aviso{background:rgba(180,83,9,.94)}
+.flash.erro{background:rgba(179,38,30,.94)}
+.flash-a{font-size:2.1rem;font-weight:800;letter-spacing:.02em;line-height:1.05;
+  font-variant-numeric:tabular-nums}
+.flash-b{font-size:1rem;font-weight:600;opacity:.95;line-height:1.2}
+.cam-msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  text-align:center;color:#fff;padding:1.2rem;font-size:.9rem;line-height:1.5}
+
+/* ---------- trilha da linha (mapa do que já foi lido) ---------- */
+.trilha-cx{flex:0 0 auto;background:var(--carta);border-bottom:1.5px solid var(--borda)}
+.trilha{display:flex;gap:.38rem;overflow-x:auto;padding:.45rem max(14px,env(safe-area-inset-left,0px));
+  scroll-behavior:smooth;-webkit-overflow-scrolling:touch;min-height:58px;align-items:center}
+.trilha::-webkit-scrollbar{height:0}
+.chip{flex:0 0 auto;min-width:56px;border:1.5px solid var(--borda);border-top-width:5px;
+  border-radius:8px;background:var(--papel);padding:.26rem .3rem .3rem;text-align:center;line-height:1.15}
+.chip-o{font-size:.56rem;color:var(--fraco);letter-spacing:.04em}
+.chip-n{font-size:.95rem;font-weight:700;letter-spacing:-.01em}
+.chip.atual{border-color:var(--verde);background:color-mix(in srgb,var(--verde) 12%,var(--papel))}
+.chip.anc{min-width:auto;border-top-color:var(--verde);padding-inline:.5rem}
+.chip.anc .chip-n{font-size:.78rem;color:var(--verde)}
+.chip.falha{border-style:dashed;border-top-style:solid;border-top-color:var(--alerta);
+  background:color-mix(in srgb,var(--alerta) 10%,var(--papel))}
+.chip.falha .chip-n{color:var(--alerta)}
+.li-falha{flex:1;color:var(--alerta);font-weight:600;font-size:.88rem;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cartao.falha{border-color:var(--alerta);border-left-color:var(--alerta);
+  background:color-mix(in srgb,var(--alerta) 9%,var(--carta))}
+.trilha-vazia{color:var(--fraco);font-size:.8rem;padding-left:.2rem}
+
+/* ---------- resultado ---------- */
+.res{flex:0 0 auto;padding-block:.7rem;display:flex;flex-direction:column;gap:.55rem;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px))}
+.salvo{color:#CDE8A8;font-weight:700;letter-spacing:0;text-transform:none;margin-left:.3rem}
+.campo-lbl{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fraco);font-weight:700}
+.cartao{
+  background:var(--carta);border:1.5px solid var(--borda);border-left-width:7px;border-radius:9px;
+  padding:.65rem .8rem;display:flex;align-items:center;gap:.8rem;min-height:74px;
+}
+.cartao.vazio{border-left-color:var(--borda);color:var(--fraco);justify-content:center;font-size:.9rem}
+.cartao.aviso{border-color:var(--alerta);border-left-color:var(--alerta);background:color-mix(in srgb,var(--alerta) 9%,var(--carta))}
+.c-l{flex:1;min-width:0}
+.c-cod{font-size:1.45rem;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.c-esp{font-size:.88rem;color:var(--fraco);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c-r{text-align:right;flex:0 0 auto}
+.c-ord{font-size:1.7rem;font-weight:700;line-height:1;color:var(--verde)}
+.c-ordl{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fraco)}
+.acoes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+.ancoras{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.gps-ok{border-color:var(--ok)!important;color:var(--ok)}
+
+/* ---------- rodape ---------- */
+footer{
+  flex:0 0 auto;border-top:1.5px solid var(--borda);background:var(--carta);
+  padding-block:.6rem;
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:.75rem;
+}
+.f-stat{flex:1;display:flex;gap:1.1rem}
+.f-item{line-height:1.15}
+.f-n{font-size:1.18rem;font-weight:700}
+.f-l{font-size:.58rem;letter-spacing:.08em;text-transform:uppercase;color:var(--fraco)}
+
+/* ---------- painel ---------- */
+.painel{padding-block:1rem;gap:.9rem}
+.prog-cx{background:var(--carta);border:1.5px solid var(--borda);border-radius:10px;
+  padding:.85rem .9rem;display:flex;flex-direction:column;gap:.5rem}
+.prog-topo{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.prog-n{font-size:2rem;font-weight:700;line-height:1;letter-spacing:-.02em}
+.prog-de{font-size:.82rem;color:var(--fraco)}
+.prog-pct{font-size:1.5rem;font-weight:700;color:var(--verde);line-height:1}
+.barra{height:12px;border-radius:99px;background:color-mix(in srgb,var(--verde) 14%,var(--carta));
+  overflow:hidden;border:1px solid var(--borda)}
+.barra-f{height:100%;background:var(--verde);width:0;border-radius:99px}
+.minis{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.45rem}
+.mini{background:var(--carta);border:1.5px solid var(--borda);border-radius:9px;
+  padding:.5rem .3rem;text-align:center;line-height:1.2}
+.mini-n{font-size:1.25rem;font-weight:700}
+.mini-l{font-size:.55rem;letter-spacing:.06em;text-transform:uppercase;color:var(--fraco)}
+.sec{margin:.4rem 0 0;font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--fraco);font-weight:700}
+.esp-lista{display:flex;flex-direction:column;gap:.4rem}
+.esp{background:var(--carta);border:1.5px solid var(--borda);border-radius:9px;
+  padding:.5rem .65rem;display:flex;align-items:center;gap:.6rem}
+.esp-i{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem}
+.esp-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem}
+.esp-nome{font-size:.9rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.esp-cnt{font-size:.82rem;color:var(--fraco);flex:0 0 auto}
+.esp-barra{height:6px;border-radius:99px;background:color-mix(in srgb,var(--cinza) 10%,var(--carta));overflow:hidden}
+.esp-barra i{display:block;height:100%;border-radius:99px}
+
+/* ---------- lista ---------- */
+.lista{padding-block:1rem;gap:.8rem}
+.grupo{background:var(--carta);border:1.5px solid var(--borda);border-radius:9px;overflow:hidden}
+.grupo h3{margin:0;padding:.5rem .75rem;background:color-mix(in srgb,var(--verde) 10%,var(--carta));
+  font-size:.78rem;letter-spacing:.05em;text-transform:uppercase;color:var(--verde);
+  display:flex;justify-content:space-between;gap:.5rem}
+.linha-item{display:flex;align-items:center;gap:.6rem;padding:.42rem .75rem;border-top:1px solid var(--borda);font-size:.92rem}
+.li-ord{color:var(--fraco);font-size:.78rem;min-width:2.1rem}
+.li-cod{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-esp{color:var(--fraco);font-size:.76rem;flex:0 0 auto;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.li-x{color:var(--verde);font-size:1.05rem;padding:0 .3rem;line-height:1;flex:0 0 auto}
+.li-gps{color:var(--fraco);font-size:.7rem;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.li-gps.sem{color:var(--erro);font-weight:700}
+.c-gps{font-size:.68rem;color:var(--fraco);margin-top:.12rem;font-variant-numeric:tabular-nums}
+.c-gps.sem{color:var(--erro);font-weight:700}
+.li-anc{color:var(--verde);font-weight:600;font-size:.82rem}
+.ponto{width:13px;height:13px;border-radius:50%;flex:0 0 auto;border:1px solid rgba(0,0,0,.18)}
+.vazio-msg{text-align:center;color:var(--fraco);padding:2.5rem 1rem;font-size:.9rem;line-height:1.6}
+
+/* ---------- teclado manual ---------- */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:40}
+.modal-cx{background:var(--papel);width:100%;border-radius:16px 16px 0 0;
+  padding-block:1.1rem calc(1.1rem + env(safe-area-inset-bottom,0px));
+  padding-left:max(14px,env(safe-area-inset-left,0px));
+  padding-right:max(14px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:.8rem}
+.modal-cx h2{margin:0;font-size:1.05rem}
+.prefixo{display:flex;align-items:center;gap:.5rem;background:var(--carta);
+  border:1.5px solid var(--borda);border-radius:9px;padding:.2rem .7rem}
+.prefixo span{color:var(--fraco);font-size:1.1rem;font-weight:600}
+.prefixo input{border:0;background:none;font-size:1.6rem;font-weight:700;width:100%;padding:.5rem 0;letter-spacing:.08em}
+.prefixo input:focus{outline:none}
+
+.aviso-fx{background:color-mix(in srgb,var(--alerta) 12%,var(--carta));
+  border:1.5px solid var(--alerta);border-radius:8px;padding:.6rem .75rem;font-size:.82rem;line-height:1.45}
+.nota{font-size:.78rem;color:var(--fraco);line-height:1.5}
+@media (prefers-reduced-motion:no-preference){
+  .cartao{transition:border-color .15s}
+}
+
+/* ---------- conferencia: mapa ---------- */
+.tela.mapa{padding:0;gap:0;position:relative;overflow:hidden;flex:1 1 auto}
+#mapaVp{position:absolute;inset:0;overflow:hidden;touch-action:none;background:#2b2e25}
+#mapaIn{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#mapaIn img{display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.mk{position:absolute;transform:translate(-50%,-50%) scale(var(--k,1));transform-origin:center}
+.mk-p{min-width:34px;height:34px;padding:0 4px;border-radius:50%;background:#D62828;color:#fff;font-weight:700;font-size:15px;
+  display:flex;align-items:center;justify-content:center;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.mk-p.pr1,.mk-p.pr3{background:#1E3A8A}
+.mk-p.pr2{background:#B45309}
+.mk-p.feito{background:#2E7D32}
+.mk-p.pulou{background:#8a8f85}
+.mk-p.sel{outline:4px solid #FFD23F}
+.mk-r{background:#fff;color:#111;font-size:12px;font-weight:700;padding:1px 4px;border:1px solid #111;border-radius:3px;white-space:nowrap;pointer-events:none}
+.mk-gps{width:20px;height:20px;border-radius:50%;background:#1E88E5;border:3px solid #fff;box-shadow:0 0 0 2px rgba(30,136,229,.35);pointer-events:none}
+.mk-acc{border-radius:50%;background:rgba(30,136,229,.15);border:1px solid rgba(30,136,229,.5);pointer-events:none;transform:translate(-50%,-50%)}
+.mapa-topo{position:absolute;left:0;right:0;top:0;display:flex;gap:.5rem;align-items:center;justify-content:space-between;
+  padding:.5rem max(12px,env(safe-area-inset-left,0px));background:rgba(22,24,15,.78);color:#fff;font-size:.95rem}
+.mapa-topo b{font-size:1.05rem}
+.mapa-btns{position:absolute;right:max(12px,env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:.5rem}
+.mapa-btns button{width:52px;height:52px;border-radius:50%;background:#fff;color:#222;font-size:1.4rem;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.folha{position:absolute;left:0;right:0;bottom:0;background:var(--carta);border-top:4px solid var(--verde);
+  padding:.8rem max(16px,env(safe-area-inset-left,0px)) calc(.8rem + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:.5rem;box-shadow:0 -2px 10px rgba(0,0,0,.3)}
+.folha h2{margin:0;font-size:1.3rem}
+.tempo{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.tempo.acabando{color:#B3261E}
+.folha .tarefa{font-size:1.15rem;font-weight:700}
+.folha .etq{display:inline-block;background:#FFD23F;color:#111;padding:0 .4rem;border-radius:4px;font-size:1.3rem}
+.folha .onde{font-size:1rem;color:var(--fraco)}
+</style>
+</head>
+<body>
+<header id="hdr" hidden>
+  <div class="hdr-l">
+    <div class="hdr-tit">Talhão · Linha <span id="salvoTag" class="salvo" hidden>✓ salvo</span></div>
+    <div class="hdr-ctx" id="hCtx">—</div>
+  </div>
+  <div class="hdr-r">
+    <div class="hdr-n num" id="hLin">0</div>
+    <div class="hdr-lbl">nesta linha</div>
+  </div>
+</header>
+
+<!-- ============ ABERTURA ============ -->
+<main class="tela abertura" id="tAbertura">
+  <div>
+    <div class="marca">Jaguar Soluções Ambientais</div>
+    <h1>Cadastro de Campo</h1>
+    <p class="sub">BGF-005 · PRADA Bresco Contagem · 1.368 mudas</p>
+  </div>
+
+  <div id="avisoRetomar" hidden></div>
+  <button class="btn btn-p" id="bRetomar" hidden>Continuar</button>
+
+  <div class="campo">
+    <label for="fTec">Técnico</label>
+    <input id="fTec" type="text" autocomplete="off" placeholder="Nome de quem está lendo">
+  </div>
+  <div class="dupla">
+    <div class="campo">
+      <label for="fTal">Talhão</label>
+      <input id="fTal" type="text" inputmode="numeric" autocomplete="off" placeholder="01">
+    </div>
+    <div class="campo">
+      <label for="fLin">Linha</label>
+      <input id="fLin" type="text" inputmode="numeric" autocomplete="off" placeholder="01">
+    </div>
+  </div>
+
+  <button class="btn btn-p" id="bComecar">Abrir a câmera</button>
+  <button class="btn btn-s" id="bConf" style="border:2px solid var(--verde);font-weight:700">Conferência de plaquetas (mapa)</button>
+  <button class="btn btn-s" id="bTestarSom">Testar apito e vibração</button>
+  <p class="nota" id="nSom">Toque para conferir antes de ir para o campo.</p>
+  <p class="nota">Funciona sem sinal. Tudo é salvo no aparelho a cada leitura e uma cópia vai para Downloads a cada 25 mudas.</p>
+</main>
+
+
+<!-- ============ CONFERENCIA (MAPA) ============ -->
+<main class="tela mapa" id="tMapa" hidden>
+  <div id="mapaVp"><div id="mapaIn"><img id="mapaImg" src="conf_orto.jpg" alt="Foto de drone da área de plantio"></div></div>
+  <div class="mapa-topo"><div><b>Conferência de plaquetas</b><div id="mResumo" class="num">—</div></div>
+    <div style="display:flex;flex-direction:column;gap:.35rem;flex:0 0 auto">
+      <button class="btn btn-mini" id="mMorta" style="background:#B3261E;color:#fff;font-weight:700">Morta</button>
+      <button class="btn btn-mini" id="mBaixa" style="background:#E0A33E;color:#111;font-weight:700">Baixa &lt;1,40</button></div>
+    <button class="btn btn-s btn-mini" id="mSair" style="flex:0 0 auto;background:#fff;color:#222">Sair</button></div>
+  <div class="mapa-btns"><button id="mMais" aria-label="Aproximar">+</button><button id="mMenos" aria-label="Afastar">−</button>
+    <button id="mEu" aria-label="Onde estou" style="font-size:.8rem">EU</button></div>
+  <div class="folha" id="mFolha">
+    <h2 id="fTitulo">Carregando…</h2>
+    <div class="tarefa" id="fTarefa"></div>
+    <div class="onde" id="fOnde"></div>
+    <div id="fGpsTxt" class="nota"></div>
+    <div id="fTempo" class="tempo"></div>
+    <button class="btn btn-p" id="fFazer">Cheguei na muda: abrir a câmera</button>
+    <div class="dupla">
+      <button class="btn btn-s" id="fPular">Não achei / pular</button>
+      <button class="btn btn-s" id="fProx">Próxima parada</button>
+    </div>
+    <button class="btn btn-s btn-mini" id="fCsv">Salvar cópia dos dados (CSV)</button>
+  </div>
+</main>
+<!-- ============ SCANNER ============ -->
+<main class="tela sem-gutter" id="tScan" hidden>
+  <div class="visor">
+    <video id="vid" playsinline muted></video>
+    <div class="mira" id="mira"></div>
+    <div class="cam-btns">
+      <button type="button" class="cam-btn" id="bGpsVivo">GPS…</button>
+      <button type="button" class="cam-btn" id="bZoom" hidden>1×</button>
+      <button type="button" class="cam-btn" id="bLuz" hidden>luz</button>
+    </div>
+    <div class="flash" id="flash"><div class="flash-a" id="flashA"></div><div class="flash-b" id="flashB"></div></div>
+    <div class="cam-msg" id="camMsg" hidden></div>
+  </div>
+
+  <div class="dig" id="digCx">
+    <span class="dig-px">BGF005</span>
+    <input id="dNum" type="text" inputmode="numeric" maxlength="4" placeholder="0000"
+           autocomplete="off" enterkeyhint="done" aria-label="Número da plaqueta">
+    <span class="dig-esp" id="dEsp">digite o número da plaqueta</span>
+  </div>
+
+  <div class="trilha-cx">
+    <div class="trilha" id="trilha"></div>
+  </div>
+
+  <div class="res">
+    <div class="cartao vazio" id="cRes">Aponte para o QR da plaqueta</div>
+    <button class="btn btn-f" id="bSemLeitura">Marcar muda sem leitura</button>
+    <div class="ancoras">
+      <button class="btn btn-s btn-mini" id="bNova">Nova linha</button>
+      <button class="btn btn-s btn-mini" id="bDesfazer">Desfazer</button>
+    </div>
+  </div>
+</main>
+
+<!-- ============ PAINEL ============ -->
+<main class="tela painel" id="tPainel" hidden>
+  <div class="prog-cx">
+    <div class="prog-topo">
+      <div><span class="prog-n num" id="pLidas">0</span><span class="prog-de"> de 1.368 plaquetas</span></div>
+      <div class="prog-pct num" id="pPct">0%</div>
+    </div>
+    <div class="barra"><div class="barra-f" id="pBarra"></div></div>
+    <div class="prog-sub nota" id="pSub">—</div>
+  </div>
+
+  <div class="minis">
+    <div class="mini"><div class="mini-n num" id="pFalhas">0</div><div class="mini-l">sem leitura</div></div>
+    <div class="mini"><div class="mini-n num" id="pLinhas">0</div><div class="mini-l">linhas</div></div>
+    <div class="mini"><div class="mini-n num" id="pTal">0</div><div class="mini-l">talhões</div></div>
+    <div class="mini"><div class="mini-n num" id="pGps">0</div><div class="mini-l">com coordenada</div></div>
+  </div>
+
+  <h3 class="sec">Por espécie</h3>
+  <div id="pEspecies" class="esp-lista"></div>
+
+  <h3 class="sec">Por talhão e linha</h3>
+  <div id="pTalhoes" class="esp-lista"></div>
+
+  <h3 class="sec">Caminhamento</h3>
+  <p class="nota" id="pTrilha"></p>
+  <div class="dupla">
+    <button class="btn btn-s btn-mini" id="bGpx">Baixar caminhamento (GPX)</button>
+    <button class="btn btn-s btn-mini" id="bTrilha">Desligar caminhamento</button>
+  </div>
+
+  <p class="nota" id="pBackup"></p>
+</main>
+
+<!-- ============ LISTA ============ -->
+<main class="tela lista" id="tLista" hidden>
+  <div id="infoBackup" class="nota"></div>
+  <div id="listaCorpo"></div>
+  <button class="btn btn-p" id="bCsv">Baixar CSV completo</button>
+  <button class="btn btn-s" id="bCopiar">Copiar tudo (WhatsApp / e-mail)</button>
+  <p class="nota">O CSV sempre sai completo, com tudo que está no aparelho. Baixar duas vezes não duplica nada.</p>
+  <label class="btn btn-s" for="fImp">Juntar CSV de outro celular</label>
+  <input id="fImp" type="file" accept=".csv,text/csv" hidden>
+  <p class="nota" id="nImp">Traz a coleta de outro aparelho para dentro deste. Nada é apagado e nada duplica: o que já existe aqui é reconhecido e ignorado.</p>
+  <button class="btn btn-g" id="bLimpar">Apagar tudo deste aparelho</button>
+</main>
+
+<footer id="rodape" hidden>
+  <div class="f-stat">
+    <div class="f-item"><div class="f-n num" id="fTot">0</div><div class="f-l">mudas</div></div>
+    <div class="f-item"><div class="f-n num" id="fFalhas">0</div><div class="f-l">sem leitura</div></div>
+    <div class="f-item"><div class="f-n num" id="fPct">0%</div><div class="f-l">do total</div></div>
+  </div>
+  <button class="btn btn-s btn-mini" id="bVerPainel" style="flex:0 0 auto">Painel</button>
+  <button class="btn btn-s btn-mini" id="bVerLista" style="flex:0 0 auto">Lista</button>
+  <button class="btn btn-s btn-mini" id="bVoltarScan" style="flex:0 0 auto" hidden>Câmera</button>
+  <button class="btn btn-p btn-mini" id="bVerMapa" style="flex:0 0 auto" hidden>Mapa</button>
+</footer>
+
+<!-- ============ MODAL CORREÇÃO ============ -->
+<div class="modal" id="modalC" hidden>
+  <div class="modal-cx">
+    <h2 id="cTit">Conferir muda</h2>
+    <div class="cartao" id="cCartao" style="min-height:62px"></div>
+    <div id="cEspecies" hidden>
+      <div class="campo-lbl" style="margin-bottom:.35rem">Você reconhece a espécie? Toque nela.</div>
+      <div class="esp-grid" id="cGrade"></div>
+    </div>
+    <div id="cMotivos" hidden>
+      <div class="campo-lbl" style="margin-bottom:.35rem">O que houve com a plaqueta</div>
+      <div class="motivos">
+        <button class="btn btn-s btn-mini" data-mot="ausente">Ausente</button>
+        <button class="btn btn-s btn-mini" data-mot="ilegivel">Ilegível</button>
+        <button class="btn btn-s btn-mini" data-mot="nao_leu">QR não leu</button>
+      </div>
+    </div>
+    <label class="campo-lbl" for="cNum">Número da plaqueta</label>
+    <div class="prefixo">
+      <span>BGF005 —</span>
+      <input id="cNum" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+    </div>
+    <div id="cEsp" class="nota"></div>
+    <button class="btn btn-p" id="cSalvar">Salvar correção</button>
+    <div class="dupla">
+      <button class="btn btn-s" id="cFechar">Está certo, voltar</button>
+      <button class="btn btn-g" id="cRemover">Remover</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="conf_dados.js"></script>
+<script>
+/* ===== Cadastro de Campo BGF-005 — Jaguar Soluções Ambientais =====
+   Persistência em camadas, pensada para campo sem sinal:
+   1. localStorage        — gravado a cada leitura
+   2. IndexedDB           — cópia paralela, recuperada por união de ids
+   3. CSV automático      — baixado na pasta Downloads a cada 25 leituras
+   Nenhuma depende de rede. O app roda instalado, offline.                   */
+(function () {
+  "use strict";
+
+  var ESP = [
+    ["Pau-formiga", "#1f77b4"], ["Aroeira-pimenta", "#d62728"], ["Paineira", "#2ca02c"],
+    ["Pau-d'alho", "#ff7f0e"], ["Pau-jaú", "#9467bd"], ["Farinha-seca", "#8c564b"],
+    ["Jacarandá", "#c2559b"], ["Ipê-amarelo", "#e6b800"], ["Tamboril", "#17becf"],
+    ["Angico", "#555555"], ["Guapuruvu", "#393b79"], ["Embiruçu", "#b5176b"]
+  ];
+  function especie(n) {
+    if (!(n >= 1 && n <= 1368)) return null;
+    return ESP[Math.floor((n - 1) / 114)];
+  }
+
+  var $ = function (id) { return document.getElementById(id); };
+  var CHAVE = "bgf005.campo.v2", CHAVE_BK = "bgf005.campo.v2.bk";
+  var CHAVE_TR = "bgf005.campo.v2.trilha";
+  var PASSO_BACKUP = 25;
+
+  var S = { tec: "", tal: "", lin: "", reg: [], nbk: 0, ebk: null, nexp: 0 };
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  /* ================= CAMADA 1: localStorage ================= */
+  function lsLer(k) {
+    try {
+      var b = localStorage.getItem(k);
+      if (!b) return null;
+      var p = JSON.parse(b);
+      return (p && Array.isArray(p.reg)) ? p : null;
+    } catch (e) { return null; }
+  }
+  function lsGravar() {
+    var txt;
+    try { txt = JSON.stringify(S); } catch (e) { return; }
+    try { localStorage.setItem(CHAVE, txt); } catch (e) { /* cota ou bloqueio */ }
+    try { localStorage.setItem(CHAVE_BK, txt); } catch (e) {}
+  }
+
+  /* ================= CAMADA 2: IndexedDB ================= */
+  var dbp = null;
+  function idb() {
+    if (dbp) return dbp;
+    dbp = new Promise(function (ok, nok) {
+      try {
+        var r = indexedDB.open("bgf005campo", 1);
+        r.onupgradeneeded = function () {
+          if (!r.result.objectStoreNames.contains("estado")) r.result.createObjectStore("estado");
+        };
+        r.onsuccess = function () { ok(r.result); };
+        r.onerror = function () { nok(r.error); };
+      } catch (e) { nok(e); }
+    }).catch(function () { return null; });
+    return dbp;
+  }
+  function idbGravar() {
+    return idb().then(function (d) {
+      if (!d) return;
+      return new Promise(function (ok) {
+        try {
+          var t = d.transaction("estado", "readwrite");
+          t.objectStore("estado").put(JSON.parse(JSON.stringify(S)), "atual");
+          t.oncomplete = function () { ok(); };
+          t.onerror = function () { ok(); };
+        } catch (e) { ok(); }
+      });
+    }).catch(function () {});
+  }
+  function idbLer() {
+    return idb().then(function (d) {
+      if (!d) return null;
+      return new Promise(function (ok) {
+        try {
+          var t = d.transaction("estado", "readonly");
+          var q = t.objectStore("estado").get("atual");
+          q.onsuccess = function () { ok(q.result || null); };
+          q.onerror = function () { ok(null); };
+        } catch (e) { ok(null); }
+      });
+    }).catch(function () { return null; });
+  }
+
+  /* ================= GRAVAÇÃO E RECUPERAÇÃO ================= */
+  var salvando = false;
+  function salvar() {
+    lsGravar();
+    idbGravar();
+    if (desdeSalvo) trGravar();
+    marcaSalvo();
+  }
+
+  function unir(a, b) {
+    var vistos = {}, saida = [];
+    [a, b].forEach(function (lista) {
+      (lista || []).forEach(function (r) {
+        if (!r) return;
+        if (!r.id) r.id = uid();
+        if (vistos[r.id]) return;
+        vistos[r.id] = 1; saida.push(r);
+      });
+    });
+    saida.sort(function (x, y) { return (x.ts || "") < (y.ts || "") ? -1 : 1; });
+    return saida;
+  }
+
+  function recuperar() {
+    var a = lsLer(CHAVE), b = lsLer(CHAVE_BK);
+    var base = (a && b) ? (a.reg.length >= b.reg.length ? a : b) : (a || b);
+    if (base) {
+      S = base;
+      S.reg = unir(a ? a.reg : [], b ? b.reg : []);
+      if (S.nbk == null) S.nbk = 0;
+    }
+    pintar(); pintarAbertura();
+    /* IndexedDB chega depois e completa o que faltar */
+    idbLer().then(function (c) {
+      if (!c || !Array.isArray(c.reg)) return;
+      var antes = S.reg.length;
+      S.reg = unir(S.reg, c.reg);
+      if (!S.tec && c.tec) { S.tec = c.tec; S.tal = c.tal; S.lin = c.lin; }
+      if (S.reg.length !== antes) { lsGravar(); pintar(); pintarAbertura(); }
+    });
+  }
+
+  /* ============ CAMINHAMENTO ============
+     Rastro contínuo do GPS enquanto a pessoa anda. Guardado em chave própria,
+     fora do estado principal, para não pesar a gravação a cada leitura.
+     É o que permite interpolar a posição de cada muda ao longo da linha. */
+  var TR = [];                 /* [ms, lat, lon, precisao] */
+  var posAtual = null, vigia = null, ultimoPt = null, desdeSalvo = 0;
+
+  function trLer() {
+    try {
+      var b = localStorage.getItem(CHAVE_TR);
+      var a = b ? JSON.parse(b) : null;
+      if (Array.isArray(a)) { TR = a; ultimoPt = TR[TR.length - 1] || null; }
+    } catch (e) {}
+  }
+  function trGravar() {
+    try { localStorage.setItem(CHAVE_TR, JSON.stringify(TR)); desdeSalvo = 0; } catch (e) {}
+  }
+
+  function metros(la1, lo1, la2, lo2) {
+    var R = 6371000, rad = Math.PI / 180;
+    var dla = (la2 - la1) * rad, dlo = (lo2 - lo1) * rad;
+    var m = Math.cos(la1 * rad) * dlo;
+    return R * Math.sqrt(dla * dla + m * m);
+  }
+
+  function trilhaLigada() { return S.trilha !== false; }
+
+  function iniciarTrilha() {
+    if (!navigator.geolocation || vigia !== null || !trilhaLigada()) return;
+    try {
+      vigia = navigator.geolocation.watchPosition(function (p) {
+        posAtual = { la: p.coords.latitude, lo: p.coords.longitude,
+                     ac: p.coords.accuracy, t: p.timestamp || Date.now() };
+        guardarPonto(posAtual);
+        pintarGps();
+      }, function () {}, { enableHighAccuracy: true, maximumAge: 15000, timeout: 60000 });
+    } catch (e) { vigia = null; }
+  }
+  function pararTrilha() {
+    if (vigia !== null) {
+      try { navigator.geolocation.clearWatch(vigia); } catch (e) {}
+      vigia = null;
+    }
+    if (desdeSalvo) trGravar();
+  }
+
+  /* só guarda se andou 2 m ou passaram 8 s — evita encher parado */
+  function guardarPonto(p) {
+    if (ultimoPt) {
+      var d = metros(ultimoPt[1], ultimoPt[2], p.la, p.lo);
+      if (d < 2 && (p.t - ultimoPt[0]) < 8000) return;
+    }
+    var pt = [Math.round(p.t), +p.la.toFixed(6), +p.lo.toFixed(6), Math.round(p.ac)];
+    TR.push(pt); ultimoPt = pt; desdeSalvo++;
+    if (desdeSalvo >= 5) trGravar();
+  }
+
+  /* carimba a posição do instante na leitura */
+  /* Mostra o estado do GPS o tempo todo, na propria camera. Sem sinal de
+     dados o primeiro ponto demora, e sem esse aviso parece que o app travou. */
+  function pintarGps() {
+    var b = $("bGpsVivo"); if (!b) return;
+    if (!posAtual) { b.textContent = "GPS…"; b.className = "cam-btn gps-sem"; }
+    else {
+      b.textContent = "±" + Math.round(posAtual.ac) + "m";
+      b.className = "cam-btn" + (posAtual.ac <= 25 ? " gps-ok" : " gps-fraco");
+    }
+  }
+
+  function carimbarPos(r) {
+    if (!posAtual) return;
+    r.la = posAtual.la; r.lo = posAtual.lo; r.ac = posAtual.ac;
+  }
+
+  /* pede ao navegador para não descartar os dados */
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  } catch (e) {}
+
+  /* ================= CONSULTAS ================= */
+  var CONF = null; /* parada em andamento na conferencia */
+  function mudas() { return S.reg.filter(function (r) { return r.t === "muda" && r.tal !== "99"; }); }
+  function falhas() { return S.reg.filter(function (r) { return r.t === "falha" && r.tal !== "99"; }); }
+  function naLinha() {
+    return S.reg.filter(function (r) {
+      return r.t === "muda" && r.tal === S.tal && r.lin === S.lin;
+    });
+  }
+  /* Posições na linha = mudas lidas + lugares sem leitura. É a contagem que
+     mantém a sequência fiel ao campo e permite casar com o ortofoto depois. */
+  function posicoes() {
+    return S.reg.filter(function (r) {
+      return (r.t === "muda" || r.t === "falha") && r.tal === S.tal && r.lin === S.lin;
+    });
+  }
+  function jaLido(cod) {
+    for (var i = 0; i < S.reg.length; i++)
+      if (S.reg[i].t === "muda" && S.reg[i].cod === cod && ((S.reg[i].tal === "99") === !!CONF)) return S.reg[i];
+    return null;
+  }
+  function pendentes() { return S.reg.length - (S.nexp || 0); }
+
+  /* ================= SOM E VIBRAÇÃO ================= */
+  var ctxAudio = null;
+  /* O som do navegador so liga depois de um toque, e o contexto nasce
+     suspenso. Sem destravar no primeiro toque da tela, nenhum apito sai. */
+  function destravarSom() {
+    try {
+      if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxAudio.state === "suspended") ctxAudio.resume();
+      var b = ctxAudio.createBufferSource();
+      b.buffer = ctxAudio.createBuffer(1, 1, 22050);
+      b.connect(ctxAudio.destination); b.start(0);
+      manterSomVivo();
+      montarSomArquivo();
+      if (somArq && !somArq.__ok) {
+        somArq.__ok = 1; somArq.volume = 0;
+        somArq.play().then(function () {
+          somArq.pause(); somArq.currentTime = 0; somArq.volume = 1;
+        }).catch(function () { somArq.volume = 1; });
+      }
+    } catch (e) {}
+  }
+  ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, destravarSom, { capture: true });
+  });
+
+  /* Um fio de som inaudivel tocando sem parar impede o Android de suspender
+     o contexto quando a tela apaga. Sem isso o apito morre calado no meio do
+     dia e so volta se a pessoa tocar na tela de novo. */
+  function manterSomVivo() {
+    try {
+      if (!ctxAudio || ctxAudio.__vivo) return;
+      var o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+      g.gain.value = 0.0000001;
+      o.connect(g); g.connect(ctxAudio.destination); o.start();
+      ctxAudio.__vivo = true;
+    } catch (e) {}
+  }
+
+  /* Plano B: um arquivo de som curto, montado na hora. Quando o contexto de
+     audio esta suspenso, este caminho ainda apita. */
+  var somArq = null;
+  function montarSomArquivo() {
+    try {
+      if (somArq) return;
+      var tx = 8000, n = Math.round(tx * 0.12), buf = new ArrayBuffer(44 + n * 2);
+      var d = new DataView(buf), i;
+      var txt = function (p, t) { for (var j = 0; j < t.length; j++) d.setUint8(p + j, t.charCodeAt(j)); };
+      txt(0, "RIFF"); d.setUint32(4, 36 + n * 2, true); txt(8, "WAVEfmt ");
+      d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+      d.setUint32(24, tx, true); d.setUint32(28, tx * 2, true);
+      d.setUint16(32, 2, true); d.setUint16(34, 16, true);
+      txt(36, "data"); d.setUint32(40, n * 2, true);
+      for (i = 0; i < n; i++) {
+        var env = Math.min(1, i / 60) * Math.min(1, (n - i) / 400);
+        d.setInt16(44 + i * 2, Math.round(Math.sin(2 * Math.PI * 880 * i / tx) * 26000 * env), true);
+      }
+      var u = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
+      somArq = new Audio(u); somArq.volume = 1;
+    } catch (e) {}
+  }
+
+  function bip(freq, ms) {
+    try {
+      if (!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctxAudio.state !== "running") {
+        ctxAudio.resume().then(function () { manterSomVivo(); tom(freq, ms); })
+          .catch(function () {});
+        if (somArq) { try { somArq.currentTime = 0; somArq.play().catch(function () {}); } catch (e) {} }
+        return;
+      }
+      tom(freq, ms);
+    } catch (e) {}
+  }
+
+  function tom(freq, ms) {
+    try {
+      var o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, ctxAudio.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.7, ctxAudio.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctxAudio.currentTime + ms / 1000);
+      o.connect(g); g.connect(ctxAudio.destination);
+      o.start(); o.stop(ctxAudio.currentTime + ms / 1000 + 0.02);
+    } catch (e) {}
+  }
+
+  var vibrouAlgumaVez = false;
+  function vibra(ms) {
+    try {
+      if (!navigator.vibrate) return false;
+      var ok = navigator.vibrate(ms);
+      if (ok) vibrouAlgumaVez = true;
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  /* ================= TELAS ================= */
+  function mostrar(qual) {
+    $("tAbertura").hidden = qual !== "abertura";
+    $("tScan").hidden = qual !== "scan";
+    $("tLista").hidden = qual !== "lista";
+    $("tPainel").hidden = qual !== "painel";
+    $("tMapa").hidden = qual !== "mapa";
+    $("bVerMapa").hidden = !CONF || qual === "mapa";
+    $("hdr").hidden = qual === "abertura" || qual === "mapa";
+    $("rodape").hidden = qual === "abertura" || qual === "mapa";
+    $("bVerLista").hidden = qual === "lista";
+    $("bVerPainel").hidden = qual === "painel";
+    $("bVoltarScan").hidden = qual === "scan" || qual === "abertura" || qual === "mapa";
+    if (qual === "lista") desenharLista();
+    if (qual === "painel") desenharPainel();
+    if (qual !== "scan") pararCamera(); else pintar();
+  }
+
+  /* ---- painel: quanto já foi feito, por espécie e por talhão ---- */
+  var POR_ESPECIE = 114, TOTAL_PLAQUETAS = 1368;
+
+  function desenharPainel() {
+    var md = mudas(), fl = falhas();
+    var pct = Math.round(md.length / TOTAL_PLAQUETAS * 100);
+    $("pLidas").textContent = md.length;
+    $("pPct").textContent = pct + "%";
+    $("pBarra").style.width = Math.min(100, pct) + "%";
+    $("pSub").textContent = "Faltam " + (TOTAL_PLAQUETAS - md.length) + " plaquetas"
+      + (fl.length ? ("  ·  " + fl.length + (fl.length === 1
+          ? " posição sem leitura para resolver"
+          : " posições sem leitura para resolver")) : "");
+
+    /* Conta posicoes que sairam com coordenada. Antes contava ancoras, que
+       deixaram de existir quando os botoes de inicio e fim sairam da tela. */
+    var linhas = {}, talhoes = {}, gps = 0;
+    S.reg.forEach(function (r) {
+      if (r.t === "muda" || r.t === "falha") {
+        linhas[r.tal + "|" + r.lin] = 1; talhoes[r.tal] = 1;
+        if (r.la != null) gps++;
+      }
+    });
+    $("pFalhas").textContent = fl.length;
+    $("pLinhas").textContent = Object.keys(linhas).length;
+    $("pTal").textContent = Object.keys(talhoes).length;
+    $("pGps").textContent = gps;
+
+    /* por espécie */
+    var cont = [];
+    for (var i = 0; i < ESP.length; i++) cont.push(0);
+    md.forEach(function (r) {
+      var n = parseInt(r.cod.slice(-4), 10);
+      if (n >= 1 && n <= TOTAL_PLAQUETAS) cont[Math.floor((n - 1) / POR_ESPECIE)]++;
+    });
+    /* identificadas pela bióloga, mas ainda sem código */
+    var semCod = [];
+    for (var j = 0; j < ESP.length; j++) semCod.push(0);
+    fl.forEach(function (r) { if (r.espI != null) semCod[r.espI]++; });
+
+    var alvo = $("pEspecies"); alvo.innerHTML = "";
+    ESP.forEach(function (e, i) {
+      alvo.appendChild(barraItem(e[0], e[1], cont[i], POR_ESPECIE, semCod[i]));
+    });
+
+    /* por talhão e linha */
+    var porLinha = {}, ordem = [];
+    S.reg.forEach(function (r) {
+      if (r.t !== "muda" && r.t !== "falha") return;
+      var k = "Talhão " + r.tal + " · Linha " + r.lin;
+      if (!porLinha[k]) { porLinha[k] = { m: 0, f: 0 }; ordem.push(k); }
+      if (r.t === "muda") porLinha[k].m++; else porLinha[k].f++;
+    });
+    var alvoT = $("pTalhoes"); alvoT.innerHTML = "";
+    if (!ordem.length) {
+      var v = document.createElement("div");
+      v.className = "vazio-msg";
+      v.textContent = "Nenhuma linha trabalhada ainda.";
+      alvoT.appendChild(v);
+    } else {
+      ordem.forEach(function (k) {
+        var d = porLinha[k];
+        alvoT.appendChild(linhaItem(k, d.m, d.f));
+      });
+    }
+
+    $("pTrilha").textContent = TR.length
+      ? (TR.length + " pontos de caminhamento gravados")
+      : (trilhaLigada() ? "Caminhamento ligado — aguardando o GPS." : "Caminhamento desligado.");
+    $("bTrilha").textContent = trilhaLigada() ? "Desligar caminhamento" : "Ligar caminhamento";
+    $("bTrilha").className = "btn btn-mini " + (trilhaLigada() ? "btn-s" : "btn-f");
+
+    $("pBackup").textContent = S.ebk
+      ? ("Última cópia automática em Downloads: " + S.ebk + " — " + S.nbk + " registros.")
+      : "Nenhuma cópia automática ainda. A primeira sai na 25ª leitura.";
+  }
+
+  function barraItem(nome, cor, feito, total, semCodigo) {
+    var el = document.createElement("div"); el.className = "esp";
+    var pt = document.createElement("div"); pt.className = "ponto"; pt.style.background = cor;
+    var ic = document.createElement("div"); ic.className = "esp-i";
+    var topo = document.createElement("div"); topo.className = "esp-top";
+    var nm = document.createElement("div"); nm.className = "esp-nome"; nm.textContent = nome;
+    var ct = document.createElement("div"); ct.className = "esp-cnt num";
+    ct.textContent = feito + " / " + total + (semCodigo ? "  +" + semCodigo + " s/ código" : "");
+    if (semCodigo) ct.style.color = "var(--alerta)";
+    topo.appendChild(nm); topo.appendChild(ct);
+    var ba = document.createElement("div"); ba.className = "esp-barra";
+    var fi = document.createElement("i");
+    fi.style.width = Math.min(100, Math.round(feito / total * 100)) + "%";
+    fi.style.background = cor;
+    ba.appendChild(fi);
+    ic.appendChild(topo); ic.appendChild(ba);
+    el.appendChild(pt); el.appendChild(ic);
+    return el;
+  }
+
+  function linhaItem(nome, m, f) {
+    var el = document.createElement("div"); el.className = "esp";
+    var ic = document.createElement("div"); ic.className = "esp-i";
+    var topo = document.createElement("div"); topo.className = "esp-top";
+    var nm = document.createElement("div"); nm.className = "esp-nome"; nm.textContent = nome;
+    var ct = document.createElement("div"); ct.className = "esp-cnt num";
+    ct.textContent = m + " mudas" + (f ? "  ·  " + f + " sem leitura" : "");
+    topo.appendChild(nm); topo.appendChild(ct);
+    ic.appendChild(topo);
+    el.appendChild(ic);
+    return el;
+  }
+
+  /* ---- trilha: mapa do que já foi lido na linha em curso ---- */
+  function desenharTrilha() {
+    var t = $("trilha"); if (!t) return;
+    t.innerHTML = "";
+    var itens = S.reg.filter(function (r) { return r.tal === S.tal && r.lin === S.lin; });
+    if (!itens.length) {
+      var v = document.createElement("div");
+      v.className = "trilha-vazia";
+      v.textContent = "Linha vazia — leia a primeira plaqueta.";
+      t.appendChild(v); return;
+    }
+    itens.forEach(function (r, i) {
+      var c = document.createElement("button");
+      c.type = "button";
+      if (r.t === "ini" || r.t === "fim") {
+        c.className = "chip anc";
+        var a = document.createElement("div"); a.className = "chip-o";
+        a.textContent = r.t === "ini" ? "INÍCIO" : "FIM";
+        var b = document.createElement("div"); b.className = "chip-n";
+        b.textContent = "±" + r.ac.toFixed(0) + "m";
+        c.appendChild(a); c.appendChild(b);
+        c.disabled = true;
+      } else if (r.t === "falha") {
+        c.className = "chip falha" + (i === itens.length - 1 ? " atual" : "");
+        c.style.borderTopColor = corFalha(r);
+        var fo = document.createElement("div"); fo.className = "chip-o"; fo.textContent = "nº " + r.ord;
+        var fn = document.createElement("div"); fn.className = "chip-n";
+        fn.textContent = r.esp ? r.esp.slice(0, 5) + "…" : "— ?";
+        if (r.espI != null) fn.style.color = ESP[r.espI][1];
+        c.appendChild(fo); c.appendChild(fn);
+        c.setAttribute("aria-label", "Lugar sem leitura, posição " + r.ord);
+        c.addEventListener("click", function () { abrirCorrecao(r.id); });
+      } else {
+        var e = especie(parseInt(r.cod.slice(-4), 10));
+        c.className = "chip" + (i === itens.length - 1 ? " atual" : "");
+        c.style.borderTopColor = e ? e[1] : "var(--borda)";
+        var o = document.createElement("div"); o.className = "chip-o"; o.textContent = "nº " + r.ord;
+        var n = document.createElement("div"); n.className = "chip-n num"; n.textContent = r.cod.slice(-4);
+        c.appendChild(o); c.appendChild(n);
+        c.setAttribute("aria-label", "Conferir muda " + r.cod);
+        c.addEventListener("click", function () { abrirCorrecao(r.id); });
+      }
+      t.appendChild(c);
+    });
+    t.scrollLeft = t.scrollWidth;
+  }
+
+  /* ---- correção de um registro já gravado ---- */
+  var idEmEdicao = null;
+  function abrirCorrecao(id) {
+    var r = acharPorId(id); if (!r) return;
+    idEmEdicao = id;
+    var falha = r.t === "falha";
+    var e = falha ? null : especie(parseInt(r.cod.slice(-4), 10));
+    var cx = $("cCartao");
+    cx.className = "cartao" + (falha ? " falha" : "");
+    cx.style.borderLeftColor = falha ? corFalha(r) : (e ? e[1] : "var(--borda)");
+    cx.innerHTML = "";
+    var l = document.createElement("div"); l.className = "c-l";
+    var a = document.createElement("div");
+    a.className = "c-cod" + (falha ? "" : " num");
+    a.textContent = falha ? "Sem leitura" : r.cod;
+    var b = document.createElement("div"); b.className = "c-esp";
+    b.textContent = (falha ? ((r.esp ? r.esp + " · " : "") + rotuloMotivo(r.motivo))
+                           : (e ? e[0] : "fora da faixa"))
+      + " · T" + r.tal + " · L" + r.lin;
+    l.appendChild(a); l.appendChild(b);
+    var d = document.createElement("div"); d.className = "c-r";
+    var o = document.createElement("div"); o.className = "c-ord num"; o.textContent = r.ord;
+    if (falha) o.style.color = "var(--alerta)";
+    var ol = document.createElement("div"); ol.className = "c-ordl"; ol.textContent = "na linha";
+    d.appendChild(o); d.appendChild(ol);
+    cx.appendChild(l); cx.appendChild(d);
+
+    $("cTit").textContent = falha ? "Que espécie é esta muda?" : "Conferir muda";
+    $("cMotivos").hidden = !falha;
+    $("cEspecies").hidden = !falha;
+    if (falha) { marcarMotivo(r.motivo); montarGrade(); marcarEspecie(r.espI); }
+    $("cNum").value = falha ? "" : r.cod.slice(-4);
+    $("cEsp").textContent = falha
+      ? "Se conseguir o número da plaqueta, digite e isto vira uma muda normal."
+      : "Confira contra a plaqueta da muda. Se bater, é só voltar.";
+    $("cSalvar").textContent = falha ? "Registrar o número" : "Salvar correção";
+    $("modalC").hidden = false;
+  }
+
+  /* ---- escolha de espécie para um lugar sem leitura ----
+     Saber a espécie reduz o candidato de 1 em 1.368 para 1 em 114, e cruzando
+     com os códigos daquela espécie já lidos, muitas fecham por eliminação. */
+  function montarGrade() {
+    var g = $("cGrade");
+    if (g.childNodes.length) return;
+    ESP.forEach(function (e, i) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "esp-chip";
+      b.setAttribute("data-esp", i);
+      var pq = document.createElement("span"); pq.className = "pq"; pq.style.background = e[1];
+      var nm = document.createElement("span"); nm.textContent = e[0];
+      b.appendChild(pq); b.appendChild(nm);
+      b.style.borderColor = "var(--borda)";
+      b.addEventListener("click", function () { escolherEspecie(i); });
+      g.appendChild(b);
+    });
+    var nen = document.createElement("button");
+    nen.type = "button"; nen.className = "esp-chip nenhuma";
+    nen.setAttribute("data-esp", "-1");
+    nen.textContent = "Não consegui identificar a espécie";
+    nen.addEventListener("click", function () { escolherEspecie(-1); });
+    g.appendChild(nen);
+  }
+
+  function escolherEspecie(i) {
+    var r = acharPorId(idEmEdicao); if (!r) return;
+    if (i < 0) { r.espI = null; r.esp = ""; }
+    else { r.espI = i; r.esp = ESP[i][0]; }
+    marcarEspecie(r.espI);
+    /* atualiza o cartão do topo sem fechar o que já foi digitado */
+    var cx = $("cCartao");
+    cx.style.borderLeftColor = corFalha(r);
+    var sub = cx.querySelector(".c-esp");
+    if (sub) sub.textContent = (r.esp ? r.esp + " · " : "") + rotuloMotivo(r.motivo)
+      + " · T" + r.tal + " · L" + r.lin;
+    salvar(); pintar();
+    if (!$("tLista").hidden) desenharLista();
+  }
+
+  function marcarEspecie(i) {
+    [].forEach.call($("cGrade").querySelectorAll(".esp-chip"), function (b) {
+      var d = parseInt(b.getAttribute("data-esp"), 10);
+      var on = (i == null && d === -1) || (i != null && d === i);
+      b.classList.toggle("on", on);
+      b.style.borderColor = on && d >= 0 ? ESP[d][1] : "var(--borda)";
+    });
+  }
+
+  function corFalha(r) {
+    return (r.espI != null && ESP[r.espI]) ? ESP[r.espI][1] : "var(--alerta)";
+  }
+
+  function rotuloMotivo(m) {
+    if (m === "ausente") return "plaqueta ausente";
+    if (m === "ilegivel") return "plaqueta ilegível";
+    if (m === "nao_leu") return "QR não leu";
+    return "plaqueta não lida";
+  }
+  function marcarMotivo(m) {
+    [].forEach.call($("cMotivos").querySelectorAll("button"), function (b) {
+      b.classList.toggle("on", b.getAttribute("data-mot") === m);
+    });
+  }
+  function acharPorId(id) {
+    for (var i = 0; i < S.reg.length; i++) if (S.reg[i].id === id) return S.reg[i];
+    return null;
+  }
+
+  function pintar() {
+    $("hCtx").textContent = "T" + (S.tal || "–") + " · L" + (S.lin || "–") + "  ·  " + (S.tec || "");
+    $("hLin").textContent = posicoes().length;
+    var nm = mudas().length;
+    $("fTot").textContent = nm;
+    $("fFalhas").textContent = falhas().length;
+    $("fPct").textContent = Math.round(nm / 1368 * 100) + "%";
+    desenharTrilha();
+  }
+
+  var tSalvo = null;
+  function marcaSalvo() {
+    var el = $("salvoTag"); if (!el) return;
+    el.hidden = false; el.textContent = "✓ salvo";
+    clearTimeout(tSalvo);
+    tSalvo = setTimeout(function () { el.hidden = true; }, 1400);
+  }
+
+  /* O app guarda a coleta no lugar de onde foi aberto. Icone da tela inicial e
+     navegador sao lugares diferentes; por isso a abertura avisa onde esta. */
+  function noIcone() {
+    if (location.protocol === "file:") return true; /* arquivo salvo no celular: a memoria e a do proprio arquivo */
+    try {
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches)
+        || window.navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+
+  function pintarAbertura() {
+    var av = $("avisoRetomar");
+    $("fTec").value = S.tec; $("fTal").value = S.tal; $("fLin").value = S.lin;
+    if (!S.reg.length) {
+      $("bRetomar").hidden = true;
+      av.hidden = false; av.className = "aviso-zero" + (noIcone() ? "" : " perigo");
+      av.innerHTML = "";
+      var z1 = document.createElement("strong");
+      z1.textContent = "Nenhuma leitura guardada neste aparelho.";
+      var z2 = document.createElement("div");
+      z2.textContent = noIcone()
+        ? "Você está no ícone da tela inicial, que é o lugar certo. Pode começar."
+        : "Atenção: você abriu pelo navegador. Se já leu mudas antes, elas ficaram guardadas em outro lugar. Abra o menu do navegador, toque em Adicionar à tela inicial e use sempre o ícone.";
+      av.appendChild(z1); av.appendChild(z2);
+      return;
+    }
+    av.hidden = false; av.className = "aviso-fx";
+    av.innerHTML = "";
+    var l1 = document.createElement("strong");
+    l1.textContent = mudas().length + " mudas já salvas neste aparelho";
+    var l2 = document.createElement("div");
+    l2.style.marginTop = ".25rem";
+    l2.textContent = S.ebk
+      ? ("Última cópia automática: " + S.ebk + " (" + S.nbk + " registros).")
+      : "Ainda sem cópia automática — ela sai na 25ª leitura.";
+    av.appendChild(l1); av.appendChild(l2);
+    var b = $("bRetomar");
+    b.hidden = false;
+    b.textContent = "Continuar em T" + (S.tal || "–") + " · L" + (S.lin || "–");
+  }
+
+  /* ================= REGISTRO ================= */
+  var ultimoCod = "", ultimoMs = 0;
+
+  function registrar(cod, origem) {
+    var agora = Date.now();
+    if (cod === ultimoCod && agora - ultimoMs < (jaLido(cod) ? 6000 : 2500)) return;
+    ultimoCod = cod; ultimoMs = agora;
+
+    var dup = jaLido(cod);
+    if (dup) {
+      bip(300, 320); vibra([120, 80, 120, 80, 120]);
+      flash("erro", "JÁ LIDO", cod + " está em T" + dup.tal + " · L" + dup.lin + " (nº " + dup.ord + ")");
+      cartaoAviso(cod, "Já lido em T" + dup.tal + " · L" + dup.lin + " (nº " + dup.ord + ")");
+      return;
+    }
+    var n = parseInt(cod.slice(-4), 10);
+    var e = especie(n);
+    var r = {
+      id: uid(), t: "muda", cod: cod, tec: S.tec, tal: S.tal, lin: S.lin,
+      ord: posicoes().length + 1, esp: e ? e[0] : "", ts: new Date().toISOString(),
+      org: origem || "qr"
+    };
+    if (CONF) r.par = CONF.n;
+    carimbarPos(r);
+    S.reg.push(r); salvar();
+    /* GPS ainda sem fixo (primeiras leituras do dia): pede uma posicao
+       avulsa e preenche o registro depois, em vez de perder a coordenada. */
+    if (!posAtual) pontoRapido(r);
+    bip(880, 110); vibra([50, 40, 90]);
+    flash("ok", cod.slice(-4), (e ? e[0] : "fora da faixa") + "  ·  nº " + r.ord);
+    cartaoOk(r, e);
+    pintar();
+    talvezBackup();
+    if (CONF) confFeito(r, "ok");
+  }
+
+  /* ---- lugar sem leitura: guarda a posição na fila, sem código ---- */
+  function registrarFalha() {
+    var r = {
+      id: uid(), t: "falha", cod: "", tec: S.tec, tal: S.tal, lin: S.lin,
+      ord: posicoes().length + 1, esp: "", motivo: "sem_leitura",
+      ts: new Date().toISOString(), org: "falha"
+    };
+    if (CONF) r.par = CONF.n;
+    carimbarPos(r);
+    S.reg.push(r); salvar();
+    bip(520, 150); vibra([80, 50, 80]);
+    flash("aviso", "SEM LEITURA", "nº " + r.ord + "  ·  diga a espécie na tela seguinte");
+    cartaoFalha(r);
+    pintar();
+    if (!posAtual) pontoRapido(r);
+    talvezBackup();
+    if (CONF) { confFeito(r, "ok"); return; }
+    /* pergunta a especie na hora: escondido no modal, ninguem achava */
+    setTimeout(function () { abrirCorrecao(r.id); }, 420);
+  }
+
+  /* reserva: se o rastro estiver desligado, pega uma leitura só */
+  function pontoRapido(r) {
+    if (!navigator.geolocation) return;
+    try {
+      navigator.geolocation.getCurrentPosition(function (p) {
+        r.la = p.coords.latitude; r.lo = p.coords.longitude; r.ac = p.coords.accuracy;
+        salvar(); pintar();
+      }, function () {}, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
+    } catch (e) {}
+  }
+
+  function cartaoFalha(r) {
+    var c = $("cRes");
+    c.className = "cartao falha"; c.style.borderLeftColor = "var(--alerta)";
+    c.innerHTML = "";
+    var l = document.createElement("div"); l.className = "c-l";
+    var a = document.createElement("div"); a.className = "c-cod"; a.textContent = "Sem leitura";
+    var b = document.createElement("div"); b.className = "c-esp";
+    b.textContent = "Posição guardada. Toque na trilha para registrar o número depois.";
+    l.appendChild(a); l.appendChild(b);
+    var d = document.createElement("div"); d.className = "c-r";
+    var o = document.createElement("div"); o.className = "c-ord num"; o.textContent = r.ord;
+    o.style.color = "var(--alerta)";
+    var ol = document.createElement("div"); ol.className = "c-ordl"; ol.textContent = "na linha";
+    d.appendChild(o); d.appendChild(ol); d.appendChild(seloGps(r));
+    c.appendChild(l); c.appendChild(d);
+    piscaMira();
+  }
+
+  function cartaoOk(r, e) {
+    var c = $("cRes");
+    c.className = "cartao";
+    c.style.borderLeftColor = e ? e[1] : "var(--borda)";
+    c.innerHTML = "";
+    var pt = document.createElement("div");
+    pt.className = "ponto"; pt.style.background = e ? e[1] : "transparent";
+    var l = document.createElement("div"); l.className = "c-l";
+    var cod = document.createElement("div"); cod.className = "c-cod num"; cod.textContent = r.cod;
+    var esp = document.createElement("div"); esp.className = "c-esp";
+    esp.textContent = e ? e[0] : "código fora da faixa 0001–1368";
+    l.appendChild(cod); l.appendChild(esp);
+    var d = document.createElement("div"); d.className = "c-r";
+    var o = document.createElement("div"); o.className = "c-ord num"; o.textContent = r.ord;
+    var ol = document.createElement("div"); ol.className = "c-ordl"; ol.textContent = "na linha";
+    d.appendChild(o); d.appendChild(ol); d.appendChild(seloGps(r));
+    c.appendChild(pt); c.appendChild(l); c.appendChild(d);
+    piscaMira();
+  }
+
+  function cartaoAviso(cod, msg) {
+    var c = $("cRes");
+    c.className = "cartao aviso"; c.style.borderLeftColor = "var(--alerta)";
+    c.innerHTML = "";
+    var l = document.createElement("div"); l.className = "c-l";
+    var a = document.createElement("div"); a.className = "c-cod num"; a.textContent = cod;
+    var b = document.createElement("div"); b.className = "c-esp"; b.textContent = msg;
+    l.appendChild(a); l.appendChild(b); c.appendChild(l);
+  }
+
+  /* Aviso que nao depende de volume nem de vibracao: a camera inteira
+     pisca com o que acabou de entrar. E o unico que nunca falha no campo. */
+  var tFlash = null;
+  function flash(classe, titulo, linha) {
+    var f = $("flash");
+    $("flashA").textContent = titulo;
+    $("flashB").textContent = linha || "";
+    f.className = "flash on " + classe;
+    clearTimeout(tFlash);
+    tFlash = setTimeout(function () { f.className = "flash " + classe; }, classe === "ok" ? 700 : 1400);
+  }
+
+  /* Mostra a precisao do GPS em cada registro. Sem isso ninguem percebe
+     quando a coordenada deixou de ser gravada, e o croqui chega furado. */
+  function seloGps(r, classe) {
+    var g = document.createElement("div");
+    g.className = classe || "c-gps";
+    if (r.ac == null) { g.textContent = "sem GPS"; g.className += " sem"; }
+    else g.textContent = "±" + Math.round(r.ac) + " m";
+    return g;
+  }
+
+  var tMira = null;
+  function piscaMira() {
+    var m = $("mira"); m.classList.add("hit");
+    clearTimeout(tMira); tMira = setTimeout(function () { m.classList.remove("hit"); }, 400);
+  }
+
+  /* ================= GPS (funciona sem sinal de dados) ================= */
+  var gpsAtivo = false;
+  function marcarAncora(tipo, botao) {
+    if (gpsAtivo) return;
+    if (!navigator.geolocation) { botao.textContent = "Sem GPS"; return; }
+    gpsAtivo = true;
+    var rotulo = botao.getAttribute("data-rot") || botao.textContent;
+    botao.setAttribute("data-rot", rotulo);
+    var amostras = [], fim = Date.now() + 30000;
+    botao.textContent = "Lendo… 0";
+    var w = navigator.geolocation.watchPosition(function (pos) {
+      amostras.push({ la: pos.coords.latitude, lo: pos.coords.longitude, ac: pos.coords.accuracy });
+      botao.textContent = "Lendo… " + amostras.length;
+      if (Date.now() >= fim) encerrar();
+    }, function () { if (!amostras.length) encerrar(); },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+    var guarda = setTimeout(encerrar, 31000);
+
+    function encerrar() {
+      if (!gpsAtivo) return;
+      gpsAtivo = false; clearTimeout(guarda);
+      try { navigator.geolocation.clearWatch(w); } catch (e) {}
+      if (!amostras.length) { botao.textContent = "GPS falhou"; setTimeout(repor, 2500); return; }
+      var melhor = Math.min.apply(null, amostras.map(function (a) { return a.ac; }));
+      var bons = amostras.filter(function (a) { return a.ac <= melhor * 1.6; });
+      var la = 0, lo = 0, ac = 0;
+      bons.forEach(function (a) { la += a.la; lo += a.lo; ac += a.ac; });
+      la /= bons.length; lo /= bons.length; ac /= bons.length;
+      S.reg.push({
+        id: uid(), t: tipo, tec: S.tec, tal: S.tal, lin: S.lin,
+        ts: new Date().toISOString(), la: la, lo: lo, ac: ac, n: bons.length
+      });
+      salvar(); pintar();
+      bip(660, 160); vibra([40, 50, 40]);
+      botao.classList.add("gps-ok");
+      botao.textContent = "±" + ac.toFixed(0) + " m  ✓";
+      setTimeout(function () { botao.classList.remove("gps-ok"); repor(); }, 3500);
+    }
+    function repor() { botao.textContent = rotulo; }
+  }
+
+  /* ================= CÂMERA ================= */
+  var fluxo = null, rodando = false, detector = null, cv = null, cx = null;
+
+  function msgCam(t) {
+    var m = $("camMsg");
+    if (!t) { m.hidden = true; return; }
+    m.hidden = false; m.textContent = t;
+  }
+  function pararCamera() {
+    rodando = false;
+    if (fluxo) { fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; }
+  }
+
+  function abrirCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msgCam("Este navegador não libera a câmera. Abra pelo Chrome, num endereço https://, e use o botão Digitar enquanto isso.");
+      return;
+    }
+    msgCam("Abrindo a câmera…");
+    navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 2560 }, height: { ideal: 1440 },
+        frameRate: { ideal: 30 }
+      },
+      audio: false
+    }).then(function (f) {
+      fluxo = f;
+      var v = $("vid"); v.srcObject = f;
+      v.play().catch(function () {});
+      msgCam(null); travarFoco(f); prepararCamBtns(f); iniciarLeitura(); manterAcesa();
+    }).catch(function (err) {
+      var nome = err && err.name ? err.name : "";
+      if (nome === "NotAllowedError")
+        msgCam("Permissão de câmera negada. Toque no cadeado ao lado do endereço, libere a Câmera e recarregue.");
+      else if (nome === "NotFoundError") msgCam("Nenhuma câmera encontrada neste aparelho.");
+      else msgCam("Não foi possível abrir a câmera. Use o botão Digitar para registrar as plaquetas.");
+    });
+  }
+
+  function travarFoco(f) {
+    try {
+      var tr = f.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+      var av = [];
+      if (cap.focusMode && cap.focusMode.indexOf("continuous") >= 0) av.push({ focusMode: "continuous" });
+      if (cap.exposureMode && cap.exposureMode.indexOf("continuous") >= 0) av.push({ exposureMode: "continuous" });
+      if (cap.whiteBalanceMode && cap.whiteBalanceMode.indexOf("continuous") >= 0) av.push({ whiteBalanceMode: "continuous" });
+      if (av.length) tr.applyConstraints({ advanced: av });
+    } catch (e) {}
+  }
+
+  /* ---- zoom e lanterna ----
+     O QR dentro do plastico reflete. Aproximar com zoom enche o quadro com o
+     codigo sem a pessoa encostar o celular, e a luz ajuda quando a plaqueta
+     esta na sombra da propria muda. */
+  var zoomCap = null, zoomIdx = 0, zoomPassos = [1], temLuz = false;
+
+  function prepararCamBtns(f) {
+    var bz = $("bZoom"), bl = $("bLuz");
+    bz.hidden = true; bl.hidden = true;
+    try {
+      var tr = f.getVideoTracks()[0], cap = tr.getCapabilities ? tr.getCapabilities() : {};
+      if (cap.zoom && cap.zoom.max > cap.zoom.min) {
+        zoomCap = cap.zoom;
+        var mx = Math.min(cap.zoom.max, cap.zoom.min * 4);
+        zoomPassos = [cap.zoom.min, cap.zoom.min + (mx - cap.zoom.min) / 2, mx];
+        zoomIdx = 0; bz.hidden = false; bz.textContent = "1×";
+      }
+      temLuz = !!cap.torch;
+      bl.hidden = !temLuz;
+    } catch (e) {}
+  }
+
+  function aplicarZoom() {
+    try {
+      var tr = fluxo && fluxo.getVideoTracks()[0];
+      if (!tr || !zoomCap) return;
+      tr.applyConstraints({ advanced: [{ zoom: zoomPassos[zoomIdx] }] });
+      $("bZoom").textContent = (zoomIdx === 0 ? "1" : zoomIdx === 1 ? "2" : "4") + "×";
+    } catch (e) {}
+  }
+
+  $("bZoom").addEventListener("click", function () {
+    zoomIdx = (zoomIdx + 1) % zoomPassos.length; aplicarZoom();
+  });
+
+  $("bLuz").addEventListener("click", function () {
+    try {
+      var tr = fluxo && fluxo.getVideoTracks()[0];
+      if (!tr || !temLuz) return;
+      var lig = !this.classList.contains("on");
+      tr.applyConstraints({ advanced: [{ torch: lig }] });
+      this.classList.toggle("on", lig);
+    } catch (e) {}
+  });
+
+  var wl = null;
+  function manterAcesa() {
+    try {
+      if (navigator.wakeLock && !wl)
+        navigator.wakeLock.request("screen").then(function (s) {
+          wl = s; s.addEventListener("release", function () { wl = null; });
+        }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function iniciarLeitura() {
+    if (rodando) return;
+    rodando = true;
+    if (!cv) { cv = document.createElement("canvas"); cx = cv.getContext("2d", { willReadFrequently: true }); }
+    if (window.BarcodeDetector && !detector) {
+      try { detector = new window.BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { detector = null; }
+    }
+    laco();
+  }
+
+  /* Duas escalas, alternando quadro a quadro: a larga pega a plaqueta onde
+     ela estiver dentro da mira; a fechada joga o miolo nos mesmos 900 px e
+     dobra o tamanho de cada quadradinho, que e o que faz o QR pequeno ler. */
+  var ESCALAS = [0.82, 0.42];
+  function recortarMiolo(v, qual) {
+    var w = v.videoWidth, h = v.videoHeight;
+    if (!w || !h) return false;
+    var f = ESCALAS[qual % ESCALAS.length];
+    var lado = Math.round(Math.min(w, h) * f);
+    var sx = Math.round((w - lado) / 2), sy = Math.round((h - lado) / 2);
+    /* A escala larga nao precisa de 900 px: o codigo so fica pequeno na
+       fechada. Menos lado, menos processamento. */
+    var destino = (f > 0.6) ? 620 : 900;
+    cv.width = destino; cv.height = destino;
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
+    cx.drawImage(v, sx, sy, lado, lado, 0, 0, destino, destino);
+    return true;
+  }
+
+  /* Estica o contraste: o reflexo do plastico estoura o branco e apaga a
+     diferenca entre os quadradinhos. Reescalar entre o mais escuro e o mais
+     claro do recorte traz essa diferenca de volta. */
+  function realcar(d) {
+    var p = d.data, n = p.length, mn = 255, mx = 0, i, g;
+    for (i = 0; i < n; i += 16) {
+      g = (p[i] * 77 + p[i + 1] * 151 + p[i + 2] * 28) >> 8;
+      if (g < mn) mn = g;
+      if (g > mx) mx = g;
+    }
+    if (mx - mn < 25) return d;
+    var k = 255 / (mx - mn);
+    for (i = 0; i < n; i += 4) {
+      g = (p[i] * 77 + p[i + 1] * 151 + p[i + 2] * 28) >> 8;
+      g = (g - mn) * k;
+      g = g < 0 ? 0 : g > 255 ? 255 : g;
+      p[i] = p[i + 1] = p[i + 2] = g;
+    }
+    return d;
+  }
+
+  /* Cadencia limitada. Varrer todo quadro satura o processador do celular:
+     a tela trava, o aparelho esquenta e a bateria cai. Nove tentativas por
+     segundo pegam o QR igual e deixam a mao livre para digitar. */
+  var passada = 0, ultimaVarredura = 0;
+  var INTERVALO_MS = 110;
+
+  function laco() {
+    if (!rodando) return;
+    var v = $("vid"), agora = (window.performance ? performance.now() : Date.now());
+    if (v.readyState < 2 || agora - ultimaVarredura < INTERVALO_MS) {
+      requestAnimationFrame(laco); return;
+    }
+    ultimaVarredura = agora;
+    passada++;
+    if (!recortarMiolo(v, passada)) { requestAnimationFrame(laco); return; }
+    if (detector) {
+      detector.detect(cv).then(function (cods) {
+        if (cods && cods.length) { tratarBruto(cods[0].rawValue); requestAnimationFrame(laco); return; }
+        /* o leitor nativo do Android ja varreu o quadro; o jsQR so entra de
+           vez em quando, como rede de seguranca, em vez de dobrar o custo */
+        if (passada % 6 === 0) tentarJsQR();
+        requestAnimationFrame(laco);
+      }).catch(function () { detector = null; requestAnimationFrame(laco); });
+      return;
+    }
+    tentarJsQR();
+    requestAnimationFrame(laco);
+  }
+
+  function tentarJsQR() {
+    if (!window.jsQR) return;
+    try {
+      var d = cx.getImageData(0, 0, cv.width, cv.height);
+      var r = window.jsQR(d.data, d.width, d.height, { inversionAttempts: "dontInvert" });
+      if (!r || !r.data) {
+        if (passada % 2 === 0) {
+          var e = realcar(d);
+          r = window.jsQR(e.data, e.width, e.height, { inversionAttempts: "attemptBoth" });
+        }
+      }
+      if (r && r.data) tratarBruto(r.data);
+    } catch (e) {}
+  }
+
+  function tratarBruto(txt) {
+    if (!txt) return;
+    var s = String(txt);
+    var m = s.match(/BGF\s*0?05[\s\-_/]*?(\d{4})/i) || s.match(/\/m\/BGF005-(\d{4})/i) || s.match(/(\d{4})\s*$/);
+    if (!m) return;
+    var n = parseInt(m[1], 10);
+    if (!(n >= 1 && n <= 1368)) return;
+    registrar("BGF005-" + String(n).padStart(4, "0"), "qr");
+  }
+
+  /* ================= LISTA ================= */
+  function desenharLista() {
+    var alvo = $("listaCorpo"); alvo.innerHTML = "";
+    var inf = $("infoBackup");
+    inf.textContent = S.ebk
+      ? ("Última cópia automática em Downloads: " + S.ebk + " — " + S.nbk + " registros.")
+      : "Nenhuma cópia automática ainda. A primeira sai na 25ª leitura.";
+    if (!S.reg.length) {
+      var v = document.createElement("div");
+      v.className = "vazio-msg";
+      v.textContent = "Nada registrado ainda. Volte para a câmera e leia a primeira plaqueta.";
+      alvo.appendChild(v); return;
+    }
+    var chaves = [], mapa = {};
+    S.reg.forEach(function (r, i) {
+      var k = r.tal + "|" + r.lin;
+      if (!mapa[k]) { mapa[k] = []; chaves.push(k); }
+      mapa[k].push({ r: r, i: i });
+    });
+    chaves.forEach(function (k) {
+      var itens = mapa[k], g = document.createElement("div"); g.className = "grupo";
+      var h = document.createElement("h3");
+      var e1 = document.createElement("span");
+      e1.textContent = "Talhão " + k.split("|")[0] + " · Linha " + k.split("|")[1];
+      var e2 = document.createElement("span");
+      var nm = itens.filter(function (o) { return o.r.t === "muda"; }).length;
+      var nf = itens.filter(function (o) { return o.r.t === "falha"; }).length;
+      e2.textContent = nm + " mudas" + (nf ? "  ·  " + nf + " sem leitura" : "");
+      h.appendChild(e1); h.appendChild(e2); g.appendChild(h);
+      itens.forEach(function (o) {
+        var r = o.r, li = document.createElement("div"); li.className = "linha-item";
+        if (r.t === "ini" || r.t === "fim") {
+          var a = document.createElement("div"); a.className = "li-anc";
+          a.textContent = (r.t === "ini" ? "▸ Ponto início" : "▪ Ponto fim") + " · ±" + r.ac.toFixed(0) + " m";
+          li.appendChild(a);
+        } else if (r.t === "falha") {
+          var fod = document.createElement("div"); fod.className = "li-ord num"; fod.textContent = r.ord;
+          var fpt = document.createElement("div"); fpt.className = "ponto";
+          fpt.style.background = r.espI != null ? ESP[r.espI][1] : "transparent";
+          fpt.style.borderStyle = r.espI != null ? "solid" : "dashed";
+          var ff = document.createElement("div"); ff.className = "li-falha";
+          ff.textContent = "— sem leitura" + (r.esp ? " · " + r.esp : "") + " · " + rotuloMotivo(r.motivo);
+          var fx = document.createElement("button");
+          fx.className = "li-x"; fx.type = "button"; fx.textContent = "✎";
+          fx.style.color = corFalha(r);
+          fx.setAttribute("aria-label", "Registrar o número desta posição");
+          li.appendChild(fod); li.appendChild(fpt); li.appendChild(ff);
+          li.appendChild(seloGps(r, "li-gps")); li.appendChild(fx);
+          li.style.cursor = "pointer";
+          li.addEventListener("click", function () { abrirCorrecao(r.id); });
+        } else {
+          var e = especie(parseInt(r.cod.slice(-4), 10));
+          var pt = document.createElement("div"); pt.className = "ponto";
+          pt.style.background = e ? e[1] : "transparent";
+          var od = document.createElement("div"); od.className = "li-ord num"; od.textContent = r.ord;
+          var cd = document.createElement("div"); cd.className = "li-cod num"; cd.textContent = r.cod;
+          var ep = document.createElement("div"); ep.className = "li-esp"; ep.textContent = r.esp || "";
+          li.appendChild(od); li.appendChild(pt); li.appendChild(cd); li.appendChild(ep);
+          li.appendChild(seloGps(r, "li-gps"));
+          var x = document.createElement("button");
+          x.className = "li-x"; x.type = "button"; x.textContent = "✎";
+          x.setAttribute("aria-label", "Conferir ou corrigir " + r.cod);
+          li.appendChild(x);
+          li.style.cursor = "pointer";
+          li.addEventListener("click", function () { abrirCorrecao(r.id); });
+        }
+        g.appendChild(li);
+      });
+      alvo.appendChild(g);
+    });
+  }
+
+  function remover(id) {
+    var i = -1;
+    for (var k = 0; k < S.reg.length; k++) if (S.reg[k].id === id) { i = k; break; }
+    if (i < 0) return;
+    var r = S.reg[i];
+    S.reg.splice(i, 1);
+    if (r.t === "muda") renumerar(r.tal, r.lin);
+    salvar(); desenharLista(); pintar();
+  }
+  function renumerar(tal, lin) {
+    var k = 0;
+    S.reg.forEach(function (r) {
+      if ((r.t === "muda" || r.t === "falha") && r.tal === tal && r.lin === lin) { k++; r.ord = k; }
+    });
+  }
+
+  /* ================= CAMADA 3: EXPORTAÇÃO ================= */
+  function csv() {
+    var cab = ["tipo", "tecnico", "talhao", "linha", "ordem", "codigo", "especie",
+      "data_hora", "latitude", "longitude", "precisao_m", "motivo", "origem", "id", "parada", "situacao"];
+    var TIPO = { muda: "muda", falha: "sem_leitura", ini: "ancora_inicio", fim: "ancora_fim" };
+    var num = function (v, d) { return v == null ? "" : String(v.toFixed(d)).replace(".", ","); };
+    var esc = function (v) {
+      v = v == null ? "" : String(v);
+      return /[";\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+    };
+    var ls = [cab.join(";")];
+    S.reg.forEach(function (r) {
+      ls.push([
+        TIPO[r.t] || r.t,
+        r.tec, r.tal, r.lin, r.ord || "", r.cod || "", r.esp || "", r.ts,
+        num(r.la, 7), num(r.lo, 7), num(r.ac, 1), r.motivo || "", r.org || "", r.id || "", r.par || "", r.sit || ""
+      ].map(esc).join(";"));
+    });
+    return "\ufeff" + ls.join("\r\n");
+  }
+
+  /* ---- caminhamento + mudas em um GPX, para abrir direto no SIG ---- */
+  function gpx() {
+    var esc = function (v) {
+      return String(v == null ? "" : v).replace(/[<>&"]/g, function (c) {
+        return ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" })[c];
+      });
+    };
+    var s = '<?xml version="1.0" encoding="UTF-8"?>\n'
+      + '<gpx version="1.1" creator="Jaguar BGF-005" xmlns="http://www.topografix.com/GPX/1/1">\n'
+      + '<metadata><name>BGF-005 ' + esc(S.tec) + '</name>'
+      + '<time>' + new Date().toISOString() + '</time></metadata>\n';
+
+    S.reg.forEach(function (r) {
+      if (r.la == null || r.lo == null) return;
+      var nome = r.t === "muda" ? r.cod
+        : r.t === "falha" ? ("SEM-LEITURA " + (r.esp || "especie?") + " T" + r.tal + " L" + r.lin + " n" + r.ord)
+        : ((r.t === "ini" ? "INICIO" : "FIM") + " T" + r.tal + " L" + r.lin);
+      s += '<wpt lat="' + r.la.toFixed(7) + '" lon="' + r.lo.toFixed(7) + '">'
+        + '<name>' + esc(nome) + '</name>'
+        + '<desc>' + esc((r.esp || "") + " | T" + r.tal + " L" + r.lin
+            + " ordem " + (r.ord || "") + " | +-" + (r.ac == null ? "?" : r.ac.toFixed(0)) + "m")
+        + '</desc><time>' + esc(r.ts) + '</time></wpt>\n';
+    });
+
+    if (TR.length) {
+      s += '<trk><name>Caminhamento ' + esc(S.tec) + '</name><trkseg>\n';
+      TR.forEach(function (p) {
+        s += '<trkpt lat="' + p[1] + '" lon="' + p[2] + '">'
+          + '<time>' + new Date(p[0]).toISOString() + '</time>'
+          + '<desc>+-' + p[3] + 'm</desc></trkpt>\n';
+      });
+      s += '</trkseg></trk>\n';
+    }
+    return s + '</gpx>\n';
+  }
+
+  function baixarGpx() {
+    var b = $("bGpx");
+    try {
+      var bl = new Blob([gpx()], { type: "application/gpx+xml" });
+      var u = URL.createObjectURL(bl), a = document.createElement("a");
+      a.href = u; a.download = nomeArq("").replace(/\.csv$/, ".gpx");
+      a.style.position = "fixed"; a.style.opacity = "0";
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
+      b.textContent = "Caminhamento salvo (" + TR.length + " pontos)";
+      setTimeout(function () { b.textContent = "Baixar caminhamento (GPX)"; }, 4000);
+    } catch (e) { b.textContent = "Falhou ao salvar o GPX"; }
+  }
+
+  /* ---- juntar a coleta de outro aparelho ----
+     O CSV carrega o id de cada registro, entao a uniao e feita por id:
+     o que ja existe neste aparelho nao entra duas vezes. */
+  function partes(l) {
+    var s = [], a = "", q = false;
+    for (var i = 0; i < l.length; i++) {
+      var ch = l[i];
+      if (q) {
+        if (ch === '"' && l[i + 1] === '"') { a += '"'; i++; }
+        else if (ch === '"') { q = false; }
+        else { a += ch; }
+      } else if (ch === '"') { q = true; }
+      else if (ch === ";") { s.push(a); a = ""; }
+      else { a += ch; }
+    }
+    s.push(a); return s;
+  }
+
+  function lerCsv(txt) {
+    var TIPO = { muda: "muda", sem_leitura: "falha", ancora_inicio: "ini", ancora_fim: "fim" };
+    txt = String(txt).replace(/^\ufeff/, "");
+    var ls = txt.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
+    if (ls.length < 2) return null;
+    var ix = {};
+    partes(ls[0]).forEach(function (c, i) { ix[c.trim()] = i; });
+    if (ix.id == null || ix.tipo == null || ix.data_hora == null) return null;
+    var nov = [];
+    for (var i = 1; i < ls.length; i++) {
+      var c = partes(ls[i]);
+      var g = function (k) { return ix[k] == null ? "" : (c[ix[k]] == null ? "" : c[ix[k]]); };
+      var n = function (k) { var v = g(k).replace(",", "."); return v === "" ? null : parseFloat(v); };
+      var t = TIPO[g("tipo")] || g("tipo");
+      if (["muda", "falha", "ini", "fim"].indexOf(t) < 0) continue;
+      var nome = g("especie"), iE = -1;
+      ESP.forEach(function (e, j) { if (e[0] === nome) iE = j; });
+      var r = {
+        id: g("id") || uid(), t: t, cod: g("codigo"), tec: g("tecnico"),
+        tal: g("talhao"), lin: g("linha"), ord: parseInt(g("ordem"), 10) || 0,
+        esp: nome, ts: g("data_hora"), la: n("latitude"), lo: n("longitude"),
+        ac: n("precisao_m"), motivo: g("motivo"), org: g("origem")
+      };
+      if (t === "falha" && iE >= 0) r.espI = iE;
+      nov.push(r);
+    }
+    return nov.length ? nov : null;
+  }
+
+  function nomeArq(sufixo) {
+    var d = new Date(), p = function (x) { return String(x).padStart(2, "0"); };
+    return "BGF005_campo_" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+      "_" + (S.tec || "tecnico").replace(/[^A-Za-z0-9]+/g, "").slice(0, 14) +
+      (sufixo || "") + ".csv";
+  }
+
+  function baixar(auto) {
+    var nome = nomeArq(auto ? ("_auto" + String(S.reg.length).padStart(4, "0")) : "");
+    try {
+      var b = new Blob([csv()], { type: "text/csv;charset=utf-8" });
+      var u = URL.createObjectURL(b), a = document.createElement("a");
+      a.href = u; a.download = nome;
+      a.style.position = "fixed"; a.style.opacity = "0";
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 2000);
+      var hh = new Date();
+      S.ebk = String(hh.getHours()).padStart(2, "0") + ":" + String(hh.getMinutes()).padStart(2, "0");
+      S.nbk = S.reg.length;
+      if (!auto) S.nexp = S.reg.length;
+      lsGravar(); idbGravar();
+      if (!auto) {
+        $("bCsv").textContent = "Salvo: " + nome;
+        setTimeout(function () { $("bCsv").textContent = "Baixar CSV completo"; }, 4500);
+      }
+      return true;
+    } catch (e) {
+      if (!auto) $("bCsv").textContent = "Falhou — use Copiar tudo";
+      return false;
+    }
+  }
+
+  function talvezBackup() {
+    if (S.reg.length - (S.nbk || 0) >= PASSO_BACKUP) {
+      baixar(true);
+      var t = $("salvoTag");
+      if (t) { t.hidden = false; t.textContent = "✓ cópia salva"; }
+    }
+  }
+
+  function copiar() {
+    var t = csv(), b = $("bCopiar");
+    var ok = function () {
+      S.nexp = S.reg.length; lsGravar();
+      b.textContent = "Copiado ✓";
+      setTimeout(function () { b.textContent = "Copiar tudo (WhatsApp / e-mail)"; }, 3000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(ok).catch(manual);
+    } else manual();
+    function manual() {
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { b.textContent = "Não deu para copiar"; }
+      ta.remove();
+    }
+  }
+
+  /* ================= LIGAÇÕES ================= */
+  /* Talhao e linha sempre com dois digitos: "1" e "01" tem de ser a mesma
+     linha, senao a sequencia se parte em duas e o croqui nao fecha. */
+  function doisDig(v) {
+    v = String(v == null ? "" : v).trim();
+    var n = parseInt(v.replace(/\D/g, ""), 10);
+    return isNaN(n) ? "01" : String(n).padStart(2, "0");
+  }
+
+  function entrarNoScan() {
+    S.tec = $("fTec").value.trim();
+    S.tal = doisDig($("fTal").value);
+    S.lin = doisDig($("fLin").value);
+    if (!S.tec) { $("fTec").focus(); return; }
+    $("fTal").value = S.tal; $("fLin").value = S.lin;
+    salvar(); bip(760, 60);
+    mostrar("scan"); abrirCamera(); iniciarTrilha();
+
+    /* linha ja comecada: mostra onde parou, para ninguem refazer trecho */
+    var p = posicoes();
+    if (p.length) {
+      var u = p[p.length - 1];
+      cartaoAviso("T" + S.tal + " · L" + S.lin,
+        "Esta linha já tem " + p.length + " posições. A última foi "
+        + (u.cod || "um lugar sem leitura") + " (nº " + u.ord
+        + "). Continue da próxima muda, no mesmo sentido.");
+    }
+  }
+  /* Teste de apito e vibracao: transforma uma falha silenciosa em algo que
+     a pessoa ve na tela e consegue resolver sozinha, antes de ir a campo. */
+  $("bTestarSom").addEventListener("click", function () {
+    var n = $("nSom");
+    destravarSom();
+    var vib = vibra([90, 60, 90]);
+    bip(880, 160);
+    setTimeout(function () { bip(1180, 160); }, 240);
+    setTimeout(function () {
+      var est = ctxAudio ? ctxAudio.state : "sem áudio";
+      var som = (est === "running")
+        ? "Apito ligado. Se não ouviu, suba o volume de MÍDIA do aparelho pelos botões laterais enquanto o app está aberto."
+        : "O som está travado neste aparelho (" + est + "). Toque aqui de novo.";
+      var vb = vib
+        ? "Vibração aceita."
+        : "O aparelho recusou a vibração — ligue a vibração nos ajustes e tire do modo Não Perturbe.";
+      n.textContent = som + "  " + vb;
+      n.style.color = (est === "running" && vib) ? "var(--ok)" : "var(--alerta)";
+    }, 700);
+  });
+
+  $("bComecar").addEventListener("click", entrarNoScan);
+  $("bRetomar").addEventListener("click", entrarNoScan);
+
+  $("bNova").addEventListener("click", function () {
+    baixar(true);
+    var n = parseInt(S.lin, 10);
+    var prox = isNaN(n) ? "" : String(n + 1).padStart(String(S.lin).length, "0");
+    mostrar("abertura");
+    pintarAbertura();
+    $("fLin").value = prox;
+    $("bComecar").textContent = "Continuar nesta linha";
+    $("fLin").focus(); $("fLin").select();
+  });
+
+  /* ---- digitacao: e o caminho principal, nao o atalho ----
+     Metade das plaquetas nao le por QR por causa do plastico. Ao completar
+     4 digitos validos o registro entra sozinho e o campo ja fica pronto
+     para a proxima, sem nenhum toque a mais. */
+  function digMsg(txt, classe) {
+    $("dEsp").textContent = txt;
+    var cx = $("digCx");
+    cx.classList.remove("erro"); cx.classList.remove("ok");
+    if (classe) cx.classList.add(classe);
+  }
+
+  $("dNum").addEventListener("input", function () {
+    var v = this.value.replace(/\D/g, "").slice(0, 4);
+    if (v !== this.value) this.value = v;
+    if (v.length < 4) {
+      digMsg(v.length ? ("faltam " + (4 - v.length) + " dígito" + (v.length === 3 ? "" : "s"))
+                      : "digite o número da plaqueta");
+      return;
+    }
+    var n = parseInt(v, 10), e = especie(n);
+    if (!e) {
+      digMsg("fora da faixa 0001 a 1368", "erro"); bip(300, 260); vibra([120, 80, 120]);
+      flash("erro", "NÚMERO INVÁLIDO", v + " está fora da faixa 0001 a 1368");
+      return;
+    }
+    var cod = "BGF005-" + v, dup = jaLido(cod);
+    if (dup) {
+      digMsg(cod + " já foi lido em T" + dup.tal + " · L" + dup.lin + " (nº " + dup.ord + ")", "erro");
+      bip(300, 320); vibra([120, 80, 120, 80, 120]);
+      flash("erro", "JÁ LIDO", cod + " está em T" + dup.tal + " · L" + dup.lin + " (nº " + dup.ord + ")");
+      return;
+    }
+    ultimoCod = "";
+    registrar(cod, "manual");
+    this.value = "";
+    digMsg(e[0] + " registrada · pode digitar a próxima", "ok");
+    setTimeout(function () { digMsg("digite o número da plaqueta"); }, 2200);
+  });
+
+  $("bSemLeitura").addEventListener("click", registrarFalha);
+
+  $("bDesfazer").addEventListener("click", function () {
+    for (var i = S.reg.length - 1; i >= 0; i--) {
+      if (S.reg[i].t === "muda" || S.reg[i].t === "falha") {
+        var r = S.reg[i]; S.reg.splice(i, 1); renumerar(r.tal, r.lin); salvar();
+        ultimoCod = ""; bip(420, 110); vibra(60);
+        var c = $("cRes"); c.className = "cartao vazio"; c.style.borderLeftColor = "var(--borda)";
+        c.textContent = r.t === "falha"
+          ? "Lugar sem leitura removido"
+          : "Removido " + r.cod + " — pode ler de novo";
+        pintar(); return;
+      }
+    }
+  });
+
+  /* ---- modal de correção ---- */
+  $("cNum").addEventListener("input", function () {
+    var n = parseInt($("cNum").value, 10), e = especie(n);
+    $("cEsp").textContent = e ? ("Passa a ser: " + e[0])
+      : ($("cNum").value.length >= 4 ? "Fora da faixa 0001–1368" : "Confira contra a plaqueta da muda.");
+  });
+  $("cFechar").addEventListener("click", function () { $("modalC").hidden = true; idEmEdicao = null; });
+  [].forEach.call($("cMotivos").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      var r = acharPorId(idEmEdicao); if (!r) return;
+      r.motivo = b.getAttribute("data-mot");
+      marcarMotivo(r.motivo); salvar(); pintar();
+      if (!$("tLista").hidden) desenharLista();
+    });
+  });
+  $("cSalvar").addEventListener("click", function () {
+    var r = acharPorId(idEmEdicao); if (!r) return;
+    var n = parseInt($("cNum").value, 10);
+    if (!(n >= 1 && n <= 1368)) { $("cEsp").textContent = "Número inválido. Use de 0001 a 1368."; return; }
+    var novo = "BGF005-" + String(n).padStart(4, "0");
+    if (r.t === "falha") {
+      var dup = jaLido(novo);
+      if (dup) {
+        $("cEsp").textContent = "Esse número já está em T" + dup.tal + " · L" + dup.lin + " (nº " + dup.ord + ").";
+        return;
+      }
+      var ef = especie(n), iF = ef ? ESP.indexOf(ef) : -1;
+      /* se a espécie reconhecida não bate com a do código, confirma antes */
+      if (r.espI != null && iF >= 0 && iF !== r.espI && this.getAttribute("data-ok") !== "1") {
+        $("cEsp").textContent = "Atenção: você marcou " + ESP[r.espI][0] + ", mas "
+          + novo + " é " + ef[0] + ". Toque de novo para confirmar.";
+        this.setAttribute("data-ok", "1");
+        return;
+      }
+      this.removeAttribute("data-ok");
+      r.t = "muda"; r.cod = novo; r.esp = ef ? ef[0] : "";
+      r.espI = iF >= 0 ? iF : null;
+      r.corr = new Date().toISOString();
+      salvar(); pintar();
+      if (!$("tLista").hidden) desenharLista();
+      bip(880, 110); vibra(45);
+      $("modalC").hidden = true; idEmEdicao = null;
+      return;
+    }
+    if (novo !== r.cod) {
+      var outro = jaLido(novo);
+      if (outro && outro.id !== r.id) {
+        $("cEsp").textContent = "Esse número já está em T" + outro.tal + " · L" + outro.lin + " (nº " + outro.ord + ").";
+        return;
+      }
+      var e = especie(n);
+      r.cod = novo; r.esp = e ? e[0] : ""; r.corr = new Date().toISOString();
+    }
+    salvar(); pintar();
+    if (!$("tLista").hidden) desenharLista();
+    bip(760, 90); vibra(40);
+    $("modalC").hidden = true; idEmEdicao = null;
+  });
+  $("cRemover").addEventListener("click", function () {
+    if (this.textContent.indexOf("Confirmar") < 0) { this.textContent = "Confirmar remoção"; return; }
+    this.textContent = "Remover";
+    remover(idEmEdicao); ultimoCod = "";
+    bip(420, 110); vibra(60);
+    $("modalC").hidden = true; idEmEdicao = null;
+  });
+
+  $("bVerLista").addEventListener("click", function () { mostrar("lista"); });
+  $("bVerPainel").addEventListener("click", function () { mostrar("painel"); });
+  $("bGpx").addEventListener("click", baixarGpx);
+  $("bTrilha").addEventListener("click", function () {
+    S.trilha = !trilhaLigada();
+    if (trilhaLigada()) iniciarTrilha(); else pararTrilha();
+    salvar(); desenharPainel();
+  });
+  $("bVoltarScan").addEventListener("click", function () { mostrar("scan"); abrirCamera(); });
+  $("bCsv").addEventListener("click", function () { baixar(false); });
+  $("bCopiar").addEventListener("click", copiar);
+
+  $("fImp").addEventListener("change", function () {
+    var f = this.files && this.files[0], av = $("nImp"), ent = this;
+    if (!f) return;
+    av.textContent = "Lendo " + f.name + "...";
+    var fr = new FileReader();
+    fr.onerror = function () { av.textContent = "Não consegui abrir esse arquivo."; };
+    fr.onload = function () {
+      var nov = lerCsv(fr.result);
+      if (!nov) {
+        av.textContent = "Não consegui ler esse arquivo. Precisa ser um CSV baixado por este mesmo aplicativo.";
+        return;
+      }
+      var antes = S.reg.length;
+      S.reg = unir(S.reg, nov);
+      var novos = S.reg.length - antes;
+      salvar();
+      av.textContent = nov.length + " registros no arquivo · " + novos
+        + " juntados · " + (nov.length - novos) + " já estavam aqui.";
+      desenharLista(); pintar(); desenharPainel();
+    };
+    fr.readAsText(f, "utf-8");
+    ent.value = "";
+  });
+
+  var armado = false, tArm = null;
+  $("bLimpar").addEventListener("click", function () {
+    var b = this;
+    if (!armado) {
+      armado = true; b.textContent = "Tocar de novo para apagar " + S.reg.length + " registros";
+      clearTimeout(tArm);
+      tArm = setTimeout(function () { armado = false; b.textContent = "Apagar tudo deste aparelho"; }, 5000);
+      return;
+    }
+    baixar(true);
+    if (TR.length) baixarGpx();
+    S.reg = []; S.nbk = 0; S.nexp = 0; S.ebk = null;
+    TR = []; ultimoPt = null; trGravar();
+    salvar(); armado = false;
+    b.textContent = "Apagar tudo deste aparelho";
+    desenharLista(); pintar();
+  });
+
+  /* ---- proteções contra fechar sem exportar ---- */
+  window.addEventListener("beforeunload", function (ev) {
+    if (pendentes() > 0) { ev.preventDefault(); ev.returnValue = ""; return ""; }
+  });
+  window.addEventListener("pagehide", function () { lsGravar(); idbGravar(); trGravar(); });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") { lsGravar(); idbGravar(); trGravar(); return; }
+    /* voltando para a tela: o Android costuma deixar o audio suspenso */
+    try { if (ctxAudio && ctxAudio.state !== "running") ctxAudio.resume().then(manterSomVivo).catch(function () {}); } catch (e) {}
+    if (!$("tScan").hidden && !fluxo) abrirCamera();
+    if ($("tAbertura").hidden) iniciarTrilha();
+    manterAcesa();
+  });
+
+  /* ================= CONFERENCIA DE PLAQUETAS (MAPA) =================
+     Roteiro de 127 paradas sobre a foto de drone, com o ponto azul do GPS.
+     As leituras entram no talhao 99 (linha = trecho) com o numero da parada,
+     e ficam fora das contas do cadastro. */
+  var CD = window.CONF_DADOS || null;
+  var CHAVE_CF = "bgf005.conf.feitas";
+  var FEITAS = {};
+  try { FEITAS = JSON.parse(localStorage.getItem(CHAVE_CF) || "{}") || {}; } catch (e) { FEITAS = {}; }
+  function cfGravar() { try { localStorage.setItem(CHAVE_CF, JSON.stringify(FEITAS)); } catch (e) {} }
+  var ANTES = null, SEL = null, MK = {}, vigiaMapa = null, gpsXY = null, gpsAcc = null;
+  var V = { k: 1, x: 0, y: 0 };
+
+  var TAREFA = {
+    colar: function (p) { return 'Colar a etiqueta <span class="etq num">' + p.e + '</span> e ler o QR dela'; },
+    ler: function () { return "Não colar. Digitar o número que está na plaqueta da muda"; },
+    qr: function () { return "Não colar. Ler o QR da plaqueta que já está na muda"; },
+    sem: function () { return "Não colar. Marcar “Sem leitura” e tirar uma foto da muda"; },
+    procurar: function (p) { return 'Procurar a muda <span class="etq num">' + p.txt + '</span> (' + p.esp + '). Achou: ler o QR. Não achou: “Não achei”.'; }
+  };
+  function ordinal(n) { return n + "ª muda"; }
+  function textoOnde(p) {
+    if (p.t === "procurar") return p.onde + (p.obs ? " " + p.obs : "");
+    var a = [];
+    if (p.a) a.push("a " + ordinal(p.na) + " depois da " + p.a);
+    if (p.b) a.push("a " + ordinal(p.nb) + " antes da " + p.b);
+    return "Talhão " + p.T + ", linha " + p.L + ". É " + (a.join(" e ") || "a ponta da linha") + ".";
+  }
+
+  /* graus -> UTM 23 Sul (WGS84), o mesmo referencial do mapa */
+  function utm(lat, lon) {
+    var a = 6378137, f = 1 / 298.257223563, k0 = 0.9996, e2 = f * (2 - f), ep2 = e2 / (1 - e2);
+    var la = lat * Math.PI / 180, lo = lon * Math.PI / 180, lo0 = -45 * Math.PI / 180;
+    var N = a / Math.sqrt(1 - e2 * Math.sin(la) * Math.sin(la)), T = Math.tan(la) * Math.tan(la);
+    var C = ep2 * Math.cos(la) * Math.cos(la), A = Math.cos(la) * (lo - lo0);
+    var M = a * ((1 - e2 / 4 - 3 * e2 * e2 / 64 - 5 * e2 * e2 * e2 / 256) * la
+      - (3 * e2 / 8 + 3 * e2 * e2 / 32 + 45 * e2 * e2 * e2 / 1024) * Math.sin(2 * la)
+      + (15 * e2 * e2 / 256 + 45 * e2 * e2 * e2 / 1024) * Math.sin(4 * la)
+      - (35 * e2 * e2 * e2 / 3072) * Math.sin(6 * la));
+    var E = k0 * N * (A + (1 - T + C) * A * A * A / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5) / 120) + 500000;
+    var Nn = k0 * (M + N * Math.tan(la) * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4) / 24
+      + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6) / 720)) + 10000000;
+    return [E, Nn];
+  }
+  function paraPx(lat, lon) {
+    var u = utm(lat, lon), g = CD.g;
+    return [(u[0] - g.e0) / g.dx, (g.n0 - u[1]) / g.dy];
+  }
+
+  function aplicar() {
+    $("mapaIn").style.transform = "translate(" + V.x + "px," + V.y + "px) scale(" + V.k + ")";
+    $("mapaIn").style.setProperty("--k", (1 / V.k).toFixed(4));
+  }
+  function limitar() {
+    var vp = $("mapaVp"), w = vp.clientWidth, h = vp.clientHeight;
+    var kmin = Math.min(w / CD.g.w, h / CD.g.h);
+    V.k = Math.max(kmin, Math.min(V.k, 6));
+    var iw = CD.g.w * V.k, ih = CD.g.h * V.k;
+    V.x = iw <= w ? (w - iw) / 2 : Math.min(0, Math.max(w - iw, V.x));
+    V.y = ih <= h ? (h - ih) / 2 : Math.min(0, Math.max(h - ih, V.y));
+  }
+  function centrar(px, py, k) {
+    var vp = $("mapaVp"), w = vp.clientWidth, h = vp.clientHeight - $("mFolha").offsetHeight;
+    if (k) V.k = k;
+    V.x = w / 2 - px * V.k; V.y = Math.max(60, h / 2) - py * V.k;
+    limitar(); aplicar();
+  }
+  function zoomEm(f, cx, cy) {
+    var k0 = V.k; V.k = Math.max(0.05, Math.min(6, V.k * f));
+    V.x = cx - (cx - V.x) * V.k / k0; V.y = cy - (cy - V.y) * V.k / k0;
+    limitar(); aplicar();
+  }
+
+  function estado(p) { return FEITAS[p.n] || ""; }
+  function pintarMarcas() {
+    CD.p.forEach(function (p) {
+      var el = MK[p.n]; el.hidden = p.pr === 5; el.className = "mk mk-p num pr" + p.pr + (estado(p) === "ok" ? " feito" : estado(p) === "pulou" ? " pulou" : "") + (SEL && SEL.n === p.n ? " sel" : "");
+    });
+    var ok = 0, pl = 0, tot = 0;
+    CD.p.forEach(function (p) { if (p.pr === 5) return; tot++; if (estado(p) === "ok") ok++; else if (estado(p) === "pulou") pl++; });
+    var mo = 0, bx = 0;
+    S.reg.forEach(function (r) { if (r.sit === "morta") mo++; else if (r.sit === "baixa_menor_1_40") bx++; });
+    $("mResumo").textContent = ok + " feitas · " + (tot - ok - pl) + " faltam · mortas " + mo + " · baixas " + bx;
+  }
+  function proxPendente(apos) {
+    var L = CD.p.filter(function (p) { return p.pr !== 5; }).map(function (p, i) { return [p, i]; })
+      .sort(function (a, b) { return (a[0].pr - b[0].pr) || (a[1] - b[1]); }).map(function (x) { return x[0]; }), i0 = 0;
+    if (apos) for (var i = 0; i < L.length; i++) if (L[i].n === apos.n) { i0 = i + 1; break; }
+    for (var j = 0; j < L.length; j++) { var p = L[(i0 + j) % L.length]; if (!estado(p)) return p; }
+    return null;
+  }
+  /* ---- limite de tempo: 5 min por parada, contados a partir de quando a pessoa chega
+     perto (15 m pelo GPS) ou toca em "Cheguei". Aos 4 min avisa; aos 5 pula sozinho. */
+  var LIMITE = 5 * 60, tIni = null, avisou = false;
+  function pularParada(p, motivo) {
+    S.reg.push({ id: uid(), t: "falha", cod: "", tec: S.tec, tal: "99", lin: p.t === "procurar" ? "90" : String(p.s).padStart(2, "0"), ord: "", esp: "",
+      motivo: motivo, ts: new Date().toISOString(), org: "conferencia", par: p.n });
+    salvar(); FEITAS[p.n] = "pulou"; cfGravar(); selecionar(proxPendente(p), true);
+  }
+  function iniciarTempo() { if (SEL && !tIni && !estado(SEL)) { tIni = Date.now(); avisou = false; } }
+  setInterval(function () {
+    var el = $("fTempo"); if (!el) return;
+    if (!SEL || !tIni || estado(SEL)) { el.textContent = SEL && !estado(SEL) ? "Tempo de 5 min começa quando você chegar perto." : ""; el.className = "tempo"; return; }
+    var seg = Math.floor((Date.now() - tIni) / 1000), resta = LIMITE - seg;
+    var mm = Math.floor(Math.max(resta, 0) / 60), ss = Math.max(resta, 0) % 60;
+    el.textContent = "Tempo nesta parada: " + mm + ":" + String(ss).padStart(2, "0");
+    el.className = "tempo" + (resta <= 60 ? " acabando" : "");
+    if (resta <= 60 && !avisou) { avisou = true; bip(500, 300); vibra([200, 100, 200]); }
+    if (resta <= 0) {
+      bip(300, 600); vibra([400, 150, 400]);
+      if (!$("tMapa").hidden) pularParada(SEL, "tempo_esgotado");
+      else { cartaoAviso("TEMPO ESGOTADO", "Leia agora ou toque em Mapa: a parada será pulada."); tIni = Date.now() - (LIMITE - 20) * 1000; avisou = true; }
+    }
+  }, 1000);
+  function selecionar(p, mover) {
+    if (!SEL || !p || SEL.n !== p.n) { tIni = null; avisou = false; }
+    SEL = p; pintarMarcas();
+    if (!p) {
+      $("fTitulo").textContent = "Todas as paradas foram feitas";
+      $("fTarefa").textContent = "Mande o arquivo do aplicativo para o escritório (Lista → Baixar CSV).";
+      $("fOnde").textContent = ""; $("fFazer").hidden = true; $("fPular").hidden = true; return;
+    }
+    $("fFazer").hidden = false; $("fPular").hidden = false;
+    $("fTitulo").textContent = (p.t === "procurar" ? "Procurar " : "Parada ") + p.n + "  · prioridade " + (p.pr === 3 ? 1 : p.pr === 1 ? 1 : p.pr === 2 ? 2 : 3) + (estado(p) === "ok" ? "  ✓ feita" : estado(p) === "pulou" ? "  (pulada)" : "");
+    $("fTarefa").innerHTML = TAREFA[p.t](p);
+    $("fOnde").textContent = textoOnde(p);
+    distTxt();
+    var bt = document.querySelector(".mapa-btns"); if (bt) bt.style.bottom = ($("mFolha").offsetHeight + 12) + "px";
+    if (mover) centrar(p.xy[0], p.xy[1], Math.max(V.k, 1.2));
+  }
+  function distTxt() {
+    var t = $("fGpsTxt");
+    if (!SEL) { t.textContent = ""; return; }
+    if (!gpsXY) { t.textContent = "Procurando o GPS… (ponto azul aparece quando achar)"; return; }
+    var d = Math.hypot(gpsXY[0] - SEL.xy[0], gpsXY[1] - SEL.xy[1]) * CD.g.dx;
+    if (d < 15) iniciarTempo();
+    t.textContent = d < 6 ? "Você está perto (" + Math.round(d) + " m). Agora confira pelas plaquetas vizinhas."
+      : "Você está a " + Math.round(d) + " m da parada.";
+  }
+  function montarMapa() {
+    if ($("mapaIn").dataset.ok) return;
+    $("mapaIn").dataset.ok = "1";
+    var inn = $("mapaIn"), img = $("mapaImg");
+    img.width = CD.g.w; img.height = CD.g.h;
+    CD.f.forEach(function (r) {
+      var d = document.createElement("div"); d.className = "mk mk-r num"; d.textContent = r.c;
+      d.style.left = r.xy[0] + "px"; d.style.top = r.xy[1] + "px"; inn.appendChild(d);
+    });
+    CD.p.forEach(function (p) {
+      var d = document.createElement("button"); d.type = "button"; d.className = "mk mk-p num"; d.textContent = p.n;
+      d.style.left = p.xy[0] + "px"; d.style.top = p.xy[1] + "px";
+      d.addEventListener("click", function (ev) { ev.stopPropagation(); selecionar(p, false); });
+      inn.appendChild(d); MK[p.n] = d;
+    });
+    var ac = document.createElement("div"); ac.className = "mk-acc"; ac.id = "mAcc"; ac.style.position = "absolute"; ac.hidden = true; inn.appendChild(ac);
+    var g = document.createElement("div"); g.className = "mk mk-gps"; g.id = "mGps"; g.hidden = true; inn.appendChild(g);
+    /* arrastar e pinçar */
+    var vp = $("mapaVp"), pts = {}, ult = null, moveu = 0;
+    vp.addEventListener("pointerdown", function (e) { vp.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; moveu = 0; ult = null; });
+    vp.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return;
+      var ids = Object.keys(pts), velho = pts[e.pointerId]; pts[e.pointerId] = [e.clientX, e.clientY];
+      if (ids.length === 1) { V.x += e.clientX - velho[0]; V.y += e.clientY - velho[1]; moveu += Math.abs(e.clientX - velho[0]) + Math.abs(e.clientY - velho[1]); limitar(); aplicar(); }
+      else if (ids.length >= 2) {
+        var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        var r = vp.getBoundingClientRect(), cx = (a[0] + b[0]) / 2 - r.left, cy = (a[1] + b[1]) / 2 - r.top;
+        if (ult) zoomEm(d / ult, cx, cy); ult = d; moveu = 99;
+      }
+    });
+    function solta(e) { delete pts[e.pointerId]; if (Object.keys(pts).length < 2) ult = null; }
+    vp.addEventListener("pointerup", solta); vp.addEventListener("pointercancel", solta);
+    vp.addEventListener("wheel", function (e) { e.preventDefault(); var r = vp.getBoundingClientRect(); zoomEm(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+    $("mMais").addEventListener("click", function () { var vp2 = $("mapaVp"); zoomEm(1.5, vp2.clientWidth / 2, vp2.clientHeight / 2); });
+    $("mMenos").addEventListener("click", function () { var vp2 = $("mapaVp"); zoomEm(1 / 1.5, vp2.clientWidth / 2, vp2.clientHeight / 2); });
+    $("mEu").addEventListener("click", function () {
+      if (gpsXY) centrar(gpsXY[0], gpsXY[1], Math.max(V.k, 1.2));
+      else $("fGpsTxt").textContent = "O GPS ainda não achou sua posição. Fique em lugar aberto um minuto.";
+    });
+  }
+  function gpsMapa() {
+    if (vigiaMapa != null || !navigator.geolocation) return;
+    try {
+      vigiaMapa = navigator.geolocation.watchPosition(function (pos) {
+        gpsXY = paraPx(pos.coords.latitude, pos.coords.longitude);
+        gpsAcc = pos.coords.accuracy;
+        var g = $("mGps"), a = $("mAcc");
+        var dentro = gpsXY[0] > -200 && gpsXY[0] < CD.g.w + 200 && gpsXY[1] > -200 && gpsXY[1] < CD.g.h + 200;
+        g.hidden = !dentro; a.hidden = !dentro;
+        g.style.left = gpsXY[0] + "px"; g.style.top = gpsXY[1] + "px";
+        var rp = Math.min(gpsAcc, 40) / CD.g.dx;
+        a.style.left = gpsXY[0] + "px"; a.style.top = gpsXY[1] + "px"; a.style.width = a.style.height = (2 * rp) + "px";
+        if (!dentro) $("fGpsTxt").textContent = "Seu GPS está fora da área da obra.";
+        else distTxt();
+      }, function () { $("fGpsTxt").textContent = "GPS bloqueado. Libere a localização para este app nas configurações do navegador."; },
+      { enableHighAccuracy: true, maximumAge: 3000, timeout: 30000 });
+    } catch (e) {}
+  }
+  function abrirMapa() {
+    if (!CD) return;
+    mostrar("mapa"); montarMapa(); gpsMapa();
+    requestAnimationFrame(function () {
+      if (!SEL) { V.k = 0.6; selecionar(proxPendente(null), true); }
+      else { pintarMarcas(); selecionar(SEL, true); }
+    });
+  }
+  function entrarConf() {
+    S.tec = $("fTec").value.trim();
+    if (!S.tec) { $("fTec").focus(); $("fTec").placeholder = "Escreva seu nome antes"; return; }
+    destravarSom();
+    if (!ANTES) ANTES = { tal: S.tal, lin: S.lin };
+    abrirMapa();
+  }
+  function fazerParada() {
+    if (!SEL) return;
+    iniciarTempo();
+    CONF = SEL;
+    S.tal = "99"; S.lin = SEL.t === "procurar" ? "90" : String(SEL.s).padStart(2, "0");
+    salvar(); bip(760, 60);
+    mostrar("scan"); abrirCamera(); iniciarTrilha();
+    var p = SEL;
+    cartaoAviso("Parada " + p.n, p.t === "colar" ? ("Cole a etiqueta " + p.e + " e leia o QR dela.")
+      : p.t === "ler" ? "Digite o número que está na plaqueta da muda."
+      : p.t === "qr" ? "Leia o QR da plaqueta que já está na muda."
+      : p.t === "procurar" ? "Achou a muda? Leia o QR dela (ou digite o número). Sem plaqueta: “Marcar muda sem leitura”."
+      : "Toque em “Marcar muda sem leitura” e tire uma foto.");
+  }
+  /* ---- excecoes: MORTA (repor sempre) e BAIXA (abaixo de 1,40 m, conta para a regra dos 90%) ---- */
+  var SIT_TXT = { morta: "MORTA", baixa_menor_1_40: "BAIXA (< 1,40 m)" };
+  function entrarExc(sit) {
+    CONF = { exc: sit, n: 0 };
+    S.tal = "99"; S.lin = sit === "morta" ? "97" : "98"; salvar(); bip(760, 60);
+    mostrar("scan"); abrirCamera(); iniciarTrilha();
+    cartaoAviso(SIT_TXT[sit], "Leia o QR da muda (ou digite o número). Sem plaqueta: “Marcar muda sem leitura”.");
+  }
+  function cruzarCadastro(r) {
+    if (!r.cod) return "Muda sem plaqueta registrada com GPS.";
+    var c = (CD.cad || {})[r.cod.slice(-4)];
+    return c ? "No cadastro: " + c + ". Conferido." : "Esta plaqueta NÃO estava no cadastro. Ficou registrada com GPS.";
+  }
+  function confFeito(r, est) {
+    var p = CONF; if (!p) return;
+    if (p.exc) {
+      r.sit = p.exc; salvar(); bip(p.exc === "morta" ? 400 : 600, 160);
+      cartaoAviso(SIT_TXT[p.exc] + "  " + (r.cod || ""), cruzarCadastro(r));
+      CONF = null;
+      setTimeout(function () { abrirMapa(); }, 2600);
+      return;
+    }
+    FEITAS[p.n] = est; cfGravar();
+    if (est === "ok" && (p.t === "colar" || p.t === "procurar") && p.e && r && r.cod && r.cod.slice(-4) !== p.e) {
+      cartaoAviso(r.cod, "Atenção: esta parada pedia a etiqueta " + p.e + ". A leitura foi guardada assim mesmo.");
+    }
+    CONF = null;
+    setTimeout(function () { var prox = proxPendente(p); abrirMapa(); selecionar(prox, true); }, 1800);
+  }
+  if (CD) {
+    $("bConf").addEventListener("click", entrarConf);
+    $("fFazer").addEventListener("click", fazerParada);
+    $("fProx").addEventListener("click", function () { selecionar(proxPendente(SEL), true); });
+    $("fPular").addEventListener("click", function () { if (SEL) pularParada(SEL, "nao_achei"); });
+    $("fCsv").addEventListener("click", function () {
+      baixar(false); var b = $("fCsv"); b.textContent = "Cópia salva em Downloads";
+      setTimeout(function () { b.textContent = "Salvar cópia dos dados (CSV)"; }, 4000);
+    });
+    $("mMorta").addEventListener("click", function () { entrarExc("morta"); });
+    $("mBaixa").addEventListener("click", function () { entrarExc("baixa_menor_1_40"); });
+    $("bVerMapa").addEventListener("click", function () { CONF = null; abrirMapa(); });
+    $("mSair").addEventListener("click", function () {
+      CONF = null;
+      if (vigiaMapa != null) { try { navigator.geolocation.clearWatch(vigiaMapa); } catch (e) {} vigiaMapa = null; }
+      if (ANTES) { S.tal = ANTES.tal; S.lin = ANTES.lin; ANTES = null; salvar(); }
+      mostrar("abertura"); pintarAbertura();
+    });
+  } else { $("bConf").hidden = true; }
+
+  /* ---- service worker: deixa o app rodar offline ---- */
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+
+  trLer();
+  recuperar();
+  mostrar("abertura");
+  /* Sem sinal de dados o GPS nao tem ajuda da rede e o primeiro ponto demora
+     minutos. Liga ja na abertura, enquanto a pessoa digita o nome, para o
+     aparelho ter tempo de achar os satelites antes da primeira muda. */
+  iniciarTrilha();
+  pintarGps();
+})();
+</script>
+</body></html>
